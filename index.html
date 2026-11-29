@@ -2222,7 +2222,7 @@ function exportHarvestCSV() {
     String(h.price).replace(".", ","),
     String(Math.round(h.sold * h.price * 10) / 10).replace(".", ","),
     h.quality,
-    (h.note || "").replace(/;/g, ",")
+    (h.note || "").replace(/;/g, ",").replace(/[\r\n]+/g, " ")
   ]);
   const csv = "\ufeff" + [header, ...rows].map((row) => row.join(";")).join("\r\n");
   download(new Blob([csv], { type: "text/csv;charset=utf-8" }), `agroboshqaruv-hosil-${todayISO()}.csv`);

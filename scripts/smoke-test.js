@@ -73,6 +73,12 @@ check(Math.abs(openBraces - closeBraces) < 3, "CSS/JS qavslari muvozanati buzilg
 
 check(html.includes("localStorage"), "localStorage ishlatilmagan");
 check(html.includes("Fermer xo‘jaligi"), "Fermer xo‘jaligi matni yo‘q");
+check(html.includes("function exportHarvestCSV()"), "Hosil CSV eksporti funksiyasi yo‘q");
+check(html.includes("agroboshqaruv-hosil-"), "Hosil CSV fayl nomi topilmadi");
+check(
+  html.includes('replace(/[\\r\\n]+/g, " ")'),
+  "CSV izohidagi yangi qatorlar tozalanmaydi"
+);
 
 if (failures.length) {
   console.error("Smoke test muvaffaqiyatsiz:");
