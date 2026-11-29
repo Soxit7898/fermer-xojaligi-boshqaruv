@@ -79,6 +79,8 @@ Demo ma’lumotlarni **Sozlamalar → Demo ma’lumotlarni tiklash** tugmasi orq
 - [Risklar registri](docs/risk-register.md)
 - [Gantt diagrammasi](docs/gantt.md)
 - [Sprint retrospektivasi](docs/sprint-retro.md)
+- [Code review amaliyoti](docs/code-review.md)
+- [Test holatlari](docs/test-cases.md)
 - [COCOMO bahosi](docs/cocomo.md)
 - [MLOps rejasi](docs/mlops.md)
 
