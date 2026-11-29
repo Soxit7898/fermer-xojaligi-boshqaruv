@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: HTML va smoke tekshiruv
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repozitoriyni olish
+        uses: actions/checkout@v4
+
+      - name: Node.js o‘rnatish
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: HTML validatsiyasi
+        run: npx --yes html-validate@9 index.html
+
+      - name: Smoke test
+        run: node scripts/smoke-test.js

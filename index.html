@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AgroBoshqaruv — fermer xo‘jaligining yer, ekin, hosil, texnika va moliyasini boshqarish uchun yakka sahifali web ilova.">
+<meta name="author" content="Yusupov Soxit">
+<title>AgroBoshqaruv — Fermer xo‘jaligini boshqarish tizimi</title>
+<style>
+:root{
+  --green-950:#0a2e21;
+  --green-900:#0f3d2e;
+  --green-800:#14532d;
+  --green-700:#166534;
+  --green-600:#16a34a;
+  --green-500:#22c55e;
+  --lime:#a3e635;
+  --lime-soft:#ecfccb;
+  --cream:#f5f8f2;
+  --ink:#1b2b22;
+  --muted:#6d7f73;
+  --muted-2:#8b9a90;
+  --card:#ffffff;
+  --line:#e3e9e1;
+  --line-soft:#edf2ea;
+  --amber:#d97706;
+  --amber-soft:#fef3c7;
+  --red:#dc2626;
+  --red-soft:#fee2e2;
+  --blue:#2563eb;
+  --blue-soft:#dbeafe;
+  --violet:#7c3aed;
+  --shadow:0 1px 2px rgba(15,61,46,.04), 0 12px 32px -24px rgba(15,61,46,.35);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",Arial,sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  font-size:14px;
+  line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+svg{display:block}
+::selection{background:#bbf7d0;color:#052e16}
+
+/* ---------- Layout ---------- */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:254px;z-index:50;
+  display:flex;flex-direction:column;
+  background:
+    radial-gradient(120% 80% at 0% 0%, rgba(163,230,53,.12) 0%, rgba(163,230,53,0) 55%),
+    linear-gradient(180deg,#0b3526 0%,#0f3d2e 45%,#124a35 100%);
+  color:#fff;
+  transition:transform .25s ease;
+}
+.sidebar::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);
+  background-size:22px 22px;
+  mask-image:linear-gradient(180deg,transparent,#000 30%,#000 70%,transparent);
+}
+.brand{display:flex;align-items:center;gap:12px;padding:24px 22px 22px;position:relative;z-index:1}
+.brand-logo{
+  width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+  background:linear-gradient(145deg,#bef264,#4ade80 55%,#16a34a);
+  color:#0a2e21;box-shadow:0 8px 18px -8px rgba(163,230,53,.55);
+}
+.brand-logo svg{width:26px;height:26px}
+.brand-name{font-weight:700;font-size:17px;letter-spacing:-.2px;line-height:1.15}
+.brand-sub{font-size:10.5px;color:rgba(255,255,255,.58);margin-top:3px;letter-spacing:.2px}
+.nav-label{font-size:9.5px;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.38);padding:8px 26px 8px;position:relative;z-index:1}
+.nav{display:flex;flex-direction:column;gap:2px;padding:0 12px;position:relative;z-index:1}
+.nav-item{
+  display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;
+  color:rgba(255,255,255,.72);padding:10.5px 13px;border-radius:10px;font-size:13.2px;font-weight:500;
+  text-align:left;transition:background .16s,color .16s,box-shadow .16s;
+}
+.nav-item svg{width:18px;height:18px;flex:0 0 auto;opacity:.85}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.active{
+  background:rgba(255,255,255,.12);color:#fff;font-weight:600;
+  box-shadow:inset 3px 0 0 var(--lime),0 6px 16px -14px #000;
+}
+.nav-item.active svg{opacity:1;color:var(--lime)}
+.nav-badge{margin-left:auto;font-size:10px;font-weight:700;background:var(--lime);color:#14351f;border-radius:999px;padding:1px 6px}
+.sidebar-foot{margin-top:auto;padding:18px 16px 20px;position:relative;z-index:1}
+.season-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:13px 14px}
+.season-top{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:rgba(255,255,255,.8);font-weight:600}
+.season-pct{color:var(--lime);font-weight:700}
+.season-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.14);margin:9px 0 8px;overflow:hidden}
+.season-bar span{display:block;height:100%;width:78%;border-radius:99px;background:linear-gradient(90deg,#65a30d,#bef264)}
+.season-note{font-size:10px;color:rgba(255,255,255,.5)}
+.demo-note{display:flex;align-items:center;gap:7px;font-size:10.5px;color:rgba(255,255,255,.48);padding:14px 6px 0}
+.demo-note .dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(163,230,53,.12)}
+.main{margin-left:254px;flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  height:66px;position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+}
+.topbar-left{display:flex;align-items:center;gap:14px;min-width:0}
+.crumb{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted-2);white-space:nowrap;overflow:hidden}
+.crumb b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.crumb .sep{color:#c3cec4}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.date-chip{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);background:#f7faf5;border:1px solid var(--line);padding:7px 11px;border-radius:9px;white-space:nowrap}
+.date-chip svg{width:14px;height:14px;color:var(--green-600)}
+.icon-btn{
+  width:36px;height:36px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);
+  display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s;
+}
+.icon-btn:hover{background:#f3f7f0;color:var(--ink);border-color:var(--line)}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.top{position:relative;border-color:var(--line);background:#fff}
+.notif-dot{position:absolute;top:7px;right:8px;width:6px;height:6px;border-radius:50%;background:#ef4444;border:1.5px solid #fff}
+.user{display:flex;align-items:center;gap:10px;padding-left:12px;border-left:1px solid var(--line)}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,#14532d,#22c55e);color:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:700;letter-spacing:.3px;box-shadow:0 4px 12px -6px rgba(22,163,74,.6)}
+.user-meta{display:flex;flex-direction:column;line-height:1.2}
+.user-meta b{font-size:12px;font-weight:600}
+.user-meta span{font-size:10px;color:var(--muted-2);margin-top:2px}
+.hamburger{display:none;width:38px;height:38px;border:1px solid var(--line);background:#fff;border-radius:10px;place-items:center;color:var(--ink)}
+.hamburger svg{width:19px;height:19px}
+.sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(7,25,17,.45);z-index:45;backdrop-filter:blur(2px)}
+.content{width:100%;max-width:1540px;margin:0 auto;padding:24px 28px 44px}
+
+/* ---------- Common ---------- */
+.page{display:none}
+.page.active{display:block;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+h1,h2,h3,h4,p{margin:0}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:2px 0 20px;flex-wrap:wrap}
+.page-head h2{font-size:24px;letter-spacing:-.5px;font-weight:700;color:#14271c}
+.page-head p{font-size:12.5px;color:var(--muted);margin-top:5px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;
+  padding:9px 15px;border-radius:10px;font-size:12.5px;font-weight:600;line-height:1;white-space:nowrap;
+  transition:transform .12s,box-shadow .15s,background .15s,border-color .15s;
+}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:15px;height:15px}
+.btn.primary{background:linear-gradient(180deg,#1a9b4b,#15803d);color:#fff;box-shadow:0 8px 18px -12px rgba(21,128,61,.9)}
+.btn.primary:hover{background:linear-gradient(180deg,#16a34a,#166534);box-shadow:0 10px 22px -12px rgba(21,128,61,.95)}
+.btn.secondary{background:#fff;border-color:var(--line);color:#2b4034}
+.btn.secondary:hover{background:#f7faf5;border-color:#cfdccf}
+.btn.ghost-light{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24);color:#fff}
+.btn.ghost-light:hover{background:rgba(255,255,255,.2)}
+.btn.danger{background:#fff;border-color:#fecaca;color:#b91c1c}
+.btn.danger:hover{background:#fef2f2}
+.btn.sm{padding:7px 11px;font-size:11.5px;border-radius:8px}
+.link-btn{border:0;background:transparent;color:var(--green-700);font-size:11.5px;font-weight:600;padding:4px 2px}
+.link-btn:hover{color:var(--green-600);text-decoration:underline}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 0}
+.card-head h3{font-size:14px;font-weight:700;letter-spacing:-.15px}
+.card-head p{font-size:11px;color:var(--muted-2);margin-top:3px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:var(--muted);background:#f6f9f3;border:1px solid var(--line);border-radius:7px;padding:4px 8px;white-space:nowrap}
+.chip.green{background:#effaf2;border-color:#d5f0dd;color:#15803d}
+.grid-2-1{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.grid-1-1{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.mini-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.mini-stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px 15px;display:flex;align-items:center;gap:11px}
+.mini-stat .ms-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto}
+.mini-stat .ms-icon svg{width:17px;height:17px}
+.ms-label{font-size:10.5px;color:var(--muted-2);margin-bottom:2px}
+.ms-value{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.ms-value small{font-size:10px;font-weight:600;color:var(--muted);margin-left:3px}
+.bg-green{background:#e9f9ee;color:#15803d}
+.bg-lime{background:#f2fadc;color:#4d7c0f}
+.bg-amber{background:var(--amber-soft);color:#b45309}
+.bg-blue{background:var(--blue-soft);color:#1d4ed8}
+.bg-violet{background:#ede9fe;color:#6d28d9}
+.bg-red{background:var(--red-soft);color:#b91c1c}
+.bg-gray{background:#f1f5f0;color:#64746a}
+
+/* ---------- Hero ---------- */
+.hero{
+  position:relative;overflow:hidden;border-radius:20px;padding:24px 28px;min-height:174px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+  background:
+    radial-gradient(80% 140% at 100% 0%, rgba(163,230,53,.18) 0%, rgba(163,230,53,0) 60%),
+    linear-gradient(115deg,#0f3d2e 0%,#14532d 52%,#166534 100%);
+  color:#fff;box-shadow:0 18px 38px -28px rgba(10,46,33,.8);
+}
+.hero::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:20px 20px;opacity:.5;pointer-events:none}
+.hero-copy{position:relative;z-index:2;max-width:600px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#d9f99d;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);padding:4px 9px;border-radius:99px}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(163,230,53,.18)}
+.hero h1{font-size:27px;letter-spacing:-.7px;margin:10px 0 5px;font-weight:700}
+.hero p{font-size:12.5px;color:rgba(255,255,255,.72);line-height:1.55}
+.hero p b{color:#ecfccb;font-weight:600}
+.hero-actions{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}
+.hero-art{position:relative;z-index:1;width:320px;flex:0 0 320px;opacity:.95}
+.hero-art svg{width:100%;height:auto}
+
+/* ---------- KPI ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 17px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-24px;top:-24px;width:78px;height:78px;border-radius:50%;background:radial-gradient(circle,#f0f9eb,transparent 70%)}
+.kpi-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.kpi-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+.kpi-icon svg{width:19px;height:19px}
+.trend{font-size:10px;font-weight:700;padding:3px 7px;border-radius:99px;background:#f1f5f0;color:#64746a;white-space:nowrap}
+.trend.up{background:#e9f9ee;color:#15803d}
+.trend.down{background:var(--red-soft);color:#b91c1c}
+.kpi-label{font-size:11px;color:var(--muted);font-weight:500}
+.kpi-value{font-size:25px;font-weight:700;letter-spacing:-.8px;margin:3px 0 4px;font-variant-numeric:tabular-nums}
+.kpi-value small{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:4px}
+.kpi-foot{font-size:10.5px;color:var(--muted-2);display:flex;align-items:center;gap:5px}
+.kpi-foot .dot{width:5px;height:5px;border-radius:50%;background:#cbd5c9}
+
+/* ---------- Charts ---------- */
+.chart-wrap{padding:12px 14px 6px}
+.chart-wrap canvas{display:block;width:100%}
+.chart-note{display:flex;gap:14px;padding:0 20px 14px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
+.legend-item i{width:8px;height:8px;border-radius:3px;display:block}
+
+/* ---------- Tables ---------- */
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow)}
+.table-wrap.compact{box-shadow:none;border:0;border-radius:0}
+table{width:100%;border-collapse:collapse;min-width:720px}
+thead th{
+  text-align:left;font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted-2);
+  font-weight:700;padding:11px 16px;background:#f9fbf7;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+tbody td{padding:11px 16px;border-bottom:1px solid var(--line-soft);font-size:12.3px;vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fafcf8}
+.td-strong{font-weight:600;color:#1c3025}
+.td-sub{font-size:10.5px;color:var(--muted-2);margin-top:2px}
+.td-num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.td-right{text-align:right}
+.td-actions{white-space:nowrap;text-align:right}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3.5px 8px;border-radius:99px;font-size:10px;font-weight:600;white-space:nowrap}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.75}
+.badge.green{background:#e9f9ee;color:#15803d}
+.badge.amber{background:var(--amber-soft);color:#b45309}
+.badge.blue{background:var(--blue-soft);color:#1d4ed8}
+.badge.gray{background:#f1f5f0;color:#64746a}
+.badge.red{background:var(--red-soft);color:#b91c1c}
+.icon-btn.sm{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:#fff;display:inline-grid;margin-left:3px}
+.icon-btn.sm svg{width:13px;height:13px}
+.icon-btn.sm:hover{background:#f4f8f1;color:var(--green-700)}
+.icon-btn.sm.danger:hover{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.cell-main{display:flex;align-items:center;gap:10px}
+.cell-icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto}
+.cell-icon svg{width:15px;height:15px}
+.progress{height:5px;border-radius:99px;background:#eef3eb;overflow:hidden;min-width:70px}
+.progress span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#65a30d,#22c55e)}
+
+/* ---------- Toolbar ---------- */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px;flex-wrap:wrap}
+.search{position:relative;flex:1;max-width:360px;min-width:220px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#9aa99d}
+.search input{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px 9px 34px;font-size:12px;outline:none;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.search input::placeholder{color:#9dab9f}
+.search input:focus{border-color:#86c99a;box-shadow:0 0 0 3px rgba(34,197,94,.1)}
+.toolbar-right{display:flex;align-items:center;gap:9px}
+.result-count{font-size:11px;color:var(--muted-2)}
+.filter-tabs{display:inline-flex;background:#eef3ea;border-radius:9px;padding:3px;gap:2px}
+.filter-tabs button{border:0;background:transparent;padding:6px 11px;border-radius:7px;font-size:11px;font-weight:600;color:var(--muted)}
+.filter-tabs button.active{background:#fff;color:var(--green-800);box-shadow:0 1px 3px rgba(15,61,46,.12)}
+
+/* ---------- Machinery ---------- */
+.machine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.machine-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);position:relative}
+.machine-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.machine-avatar{width:40px;height:40px;border-radius:11px;background:#f2f7ee;display:grid;place-items:center;color:var(--green-700)}
+.machine-avatar svg{width:21px;height:21px}
+.machine-name{font-size:13.5px;font-weight:700;margin-top:11px;letter-spacing:-.15px}
+.machine-meta{font-size:10.5px;color:var(--muted-2);margin-top:2px}
+.machine-specs{display:flex;justify-content:space-between;gap:10px;margin:13px 0 9px;font-size:10.5px;color:var(--muted)}
+.machine-specs b{color:var(--ink);font-weight:600}
+.fuel-line{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted-2)}
+.fuel-line .progress{flex:1}
+.machine-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:11px;border-top:1px solid var(--line-soft);font-size:10px;color:var(--muted-2)}
+.machine-mini{display:flex;flex-direction:column;padding:8px 20px 14px}
+.mm-row{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--line-soft)}
+.mm-row:last-child{border-bottom:0}
+.mm-icon{width:31px;height:31px;border-radius:9px;background:#f3f8ef;color:var(--green-700);display:grid;place-items:center;flex:0 0 auto}
+.mm-icon svg{width:15px;height:15px}
+.mm-main{flex:1;min-width:0}
+.mm-name{font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-sub{font-size:9.5px;color:var(--muted-2);margin-top:1px}
+.mm-right{width:86px;flex:0 0 auto}
+.mm-right .progress{height:4px;margin-top:5px}
+.mm-pct{font-size:9px;color:var(--muted-2);text-align:right}
+
+/* ---------- Finance ---------- */
+.finance-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.fin-card{border-radius:15px;padding:17px 18px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.fin-card::after{content:"";position:absolute;right:-30px;bottom:-40px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(34,197,94,.09),transparent 70%)}
+.fin-card.expense::after{background:radial-gradient(circle,rgba(245,158,11,.12),transparent 70%)}
+.fin-label{font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.fin-label svg{width:14px;height:14px}
+.fin-value{font-size:22px;font-weight:700;letter-spacing:-.6px;margin-top:5px;font-variant-numeric:tabular-nums}
+.fin-value small{font-size:10px;color:var(--muted);font-weight:600;margin-left:3px}
+.fin-foot{font-size:10px;color:var(--muted-2);margin-top:5px}
+.fin-card.profit{background:linear-gradient(135deg,#0f3d2e,#166534);border-color:#14532d;color:#fff}
+.fin-card.profit .fin-label,.fin-card.profit .fin-foot{color:rgba(255,255,255,.62)}
+.fin-card.profit .fin-value small{color:rgba(255,255,255,.65)}
+.fin-card.profit::after{background:radial-gradient(circle,rgba(163,230,53,.18),transparent 70%)}
+
+/* ---------- Reports ---------- */
+.report-head{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start;box-shadow:var(--shadow);margin-bottom:16px}
+.report-head h3{font-size:16px;letter-spacing:-.2px}
+.report-head p{font-size:11.5px;color:var(--muted);margin-top:4px}
+.report-actions{display:flex;gap:8px;flex-wrap:wrap}
+.report-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.report-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.report-box h4{font-size:12.5px;font-weight:700;margin-bottom:2px}
+.report-box .sub{font-size:10.5px;color:var(--muted-2);margin-bottom:8px}
+.report-table-wrap{margin-top:16px}
+.print-only{display:none}
+
+/* ---------- Settings ---------- */
+.settings-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.settings-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:19px 20px;box-shadow:var(--shadow)}
+.settings-card h3{font-size:13.5px;margin-bottom:4px}
+.settings-card p{font-size:11px;color:var(--muted);line-height:1.55}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
+.setting-row:last-child{border-bottom:0;padding-bottom:0}
+.setting-row .sr-title{font-size:11.5px;font-weight:600}
+.setting-row .sr-sub{font-size:10px;color:var(--muted-2);margin-top:2px}
+.settings-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 2px}
+.data-cell{background:#f8fbf5;border:1px solid var(--line-soft);border-radius:9px;padding:9px 10px}
+.data-cell b{display:block;font-size:15px;letter-spacing:-.2px}
+.data-cell span{font-size:9.5px;color:var(--muted-2)}
+.about-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.about-row{display:flex;justify-content:space-between;font-size:11px;gap:12px}
+.about-row span{color:var(--muted-2)}
+.about-row b{font-weight:600;text-align:right}
+.storage-bar{height:7px;border-radius:99px;background:#eef3eb;overflow:hidden;margin-top:10px}
+.storage-bar span{display:block;height:100%;width:4%;border-radius:99px;background:linear-gradient(90deg,#65a30d,#22c55e)}
+.note-box{display:flex;gap:9px;background:#f0fdf4;border:1px solid #dcfce7;border-radius:10px;padding:10px 12px;font-size:10.5px;color:#166534;line-height:1.5;margin-top:12px}
+.note-box svg{width:15px;height:15px;flex:0 0 auto;margin-top:1px}
+
+/* ---------- Modal ---------- */
+.modal-overlay{position:fixed;inset:0;z-index:100;background:rgba(8,28,18,.46);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .18s ease}
+.modal{width:100%;max-width:590px;max-height:92vh;overflow:auto;background:#fff;border-radius:18px;box-shadow:0 30px 70px -20px rgba(4,20,12,.55);animation:modalIn .22s ease both}
+.modal.wide{max-width:720px}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:20px 22px 15px;border-bottom:1px solid var(--line-soft);position:sticky;top:0;background:#fff;z-index:2;border-radius:18px 18px 0 0}
+.modal-head h3{font-size:16px;letter-spacing:-.25px}
+.modal-head p{font-size:10.5px;color:var(--muted-2);margin-top:3px}
+.modal-body{padding:18px 22px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.col-2{grid-column:1/-1}
+.field label{font-size:10.5px;font-weight:600;color:#415548}
+.field label em{color:#dc2626;font-style:normal}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid #dde6da;background:#fff;border-radius:9px;padding:9px 11px;font-size:12px;
+  color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s;min-height:38px;
+}
+.field textarea{min-height:70px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#7cc78f;box-shadow:0 0 0 3px rgba(34,197,94,.11)}
+.field .hint{font-size:9px;color:var(--muted-2)}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 22px 19px;border-top:1px solid var(--line-soft)}
+.confirm-body{padding:8px 22px 2px;font-size:12px;color:#415548;line-height:1.6}
+.confirm-actions{display:flex;justify-content:flex-end;gap:8px;padding:18px 22px 20px}
+
+/* ---------- Toast ---------- */
+#toastRoot{position:fixed;right:22px;bottom:22px;z-index:200;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{display:flex;align-items:center;gap:9px;background:#0f3d2e;color:#fff;font-size:11.5px;padding:11px 14px;border-radius:10px;box-shadow:0 16px 30px -12px rgba(0,0,0,.4);animation:toastIn .25s ease both;max-width:340px}
+.toast.error{background:#7f1d1d}
+.toast svg{width:15px;height:15px;flex:0 0 auto}
+.toast.out{animation:toastOut .2s ease both}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(6px)}}
+
+.empty{padding:34px 18px;text-align:center;color:var(--muted-2);font-size:11.5px}
+.empty svg{width:34px;height:34px;margin:0 auto 8px;color:#b8c6b9}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .machine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero-art{width:260px;flex-basis:260px}
+}
+@media (max-width:980px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none}
+  .sidebar-backdrop.show{display:block}
+  .main{margin-left:0}
+  .hamburger{display:grid}
+  .grid-2-1,.grid-1-1,.report-grid,.settings-grid{grid-template-columns:1fr}
+  .hero-art{display:none}
+  .content{padding:20px 20px 40px}
+  .topbar{padding:0 20px}
+}
+@media (max-width:720px){
+  .kpi-grid,.mini-stats,.finance-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .machine-grid{grid-template-columns:1fr}
+  .user-meta{display:none}
+  .date-chip{display:none}
+  .hero{padding:20px 20px;min-height:0}
+  .hero h1{font-size:23px}
+  .hero p{font-size:11.5px}
+  .page-head h2{font-size:21px}
+  .form-grid{grid-template-columns:1fr}
+  .field.col-2{grid-column:auto}
+  .content{padding:16px 14px 36px}
+  .topbar{padding:0 14px;height:60px}
+  .crumb span:first-child,.crumb .sep{display:none}
+  .report-head{flex-direction:column}
+  .report-actions{width:100%}
+  .report-actions .btn{flex:1}
+  .settings-grid{grid-template-columns:1fr}
+}
+@media (max-width:470px){
+  .kpi-grid,.mini-stats,.finance-summary{grid-template-columns:1fr}
+  .kpi-value{font-size:23px}
+  .hero-actions .btn{flex:1}
+  .toolbar{align-items:stretch}
+  .search{max-width:none}
+  .filter-tabs{width:100%}
+  .filter-tabs button{flex:1}
+}
+
+/* ---------- Print ---------- */
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:11px}
+  .sidebar,.sidebar-backdrop,.topbar,.hero,.no-print,.page-head .btn,#toastRoot{display:none!important}
+  .main{margin:0}
+  .content{padding:0;max-width:none}
+  .page{display:none!important}
+  #page-reports{display:block!important}
+  .card,.report-box,.report-head,.table-wrap,.fin-card{box-shadow:none;border-color:#d6ded4}
+  .print-only{display:block}
+  .report-grid{grid-template-columns:1fr 1fr;gap:10px}
+  .report-table-wrap{margin-top:10px}
+  table{min-width:0}
+  thead th{background:#f2f5f0}
+  .page-head{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21V8"/><path d="M12 11c0-2.4 1.5-4.3 4-5.2.6 2.4-.9 4.4-4 5.2Z"/><path d="M12 11c0-2.4-1.5-4.3-4-5.2-.6 2.4.9 4.4 4 5.2Z"/><path d="M12 15.5c0-2 1.2-3.6 3.3-4.3.5 2-.8 3.7-3.3 4.3Z"/><path d="M12 15.5c0-2-1.2-3.6-3.3-4.3-.5 2 .8 3.7 3.3 4.3Z"/><path d="M8 21h8"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">AgroBoshqaruv</div>
+        <div class="brand-sub">Fermer xo‘jaligi tizimi</div>
+      </div>
+    </div>
+    <div class="nav-label">Asosiy bo‘limlar</div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-page="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+        <span>Boshqaruv paneli</span>
+      </button>
+      <button class="nav-item" data-page="fields">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
+        <span>Yer maydonlari</span>
+      </button>
+      <button class="nav-item" data-page="crops">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14c0-4 3-6.5 7.5-6.5C19.5 12 16 14 12 14Z"/><path d="M12 16c0-3-2.4-5-6-5 0 3 2.4 5 6 5Z"/></svg>
+        <span>Ekinlar</span>
+      </button>
+      <button class="nav-item" data-page="harvest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-2 9H6l-2-9Z"/><path d="M8.5 10 9.5 4h5l1 6"/><path d="M9 14v2M12 14v2M15 14v2"/></svg>
+        <span>Hosil</span>
+      </button>
+      <button class="nav-item" data-page="machinery">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10v9H3z"/><path d="M13 10h4l4 3.2V16h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/><path d="M3 11h10"/></svg>
+        <span>Texnika</span>
+      </button>
+      <button class="nav-item" data-page="finance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H19v14H5.5A2.5 2.5 0 0 1 3 16.5v-9Z"/><path d="M3 8h16"/><circle cx="16.5" cy="13" r="1.2"/></svg>
+        <span>Moliya</span>
+      </button>
+      <button class="nav-item" data-page="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3" height="5" rx="1"/><rect x="12" y="8" width="3" height="9" rx="1"/><rect x="17" y="5" width="3" height="12" rx="1"/></svg>
+        <span>Hisobotlar</span>
+      </button>
+      <button class="nav-item" data-page="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/></svg>
+        <span>Sozlamalar</span>
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="season-card">
+        <div class="season-top"><span>2026-yil mavsumi</span><span class="season-pct">78%</span></div>
+        <div class="season-bar"><span></span></div>
+        <div class="season-note">Hosil yig‘imi yakunlandi</div>
+      </div>
+      <div class="demo-note"><span class="dot"></span> Demo ma’lumotlar rejimi</div>
+    </div>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" id="hamburger" aria-label="Menyuni ochish">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="crumb"><span>Fermer xo‘jaligi</span><span class="sep">/</span><b id="crumb">Boshqaruv paneli</b></div>
+      </div>
+      <div class="topbar-right">
+        <div class="date-chip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+          <span id="dateChip">—</span>
+        </div>
+        <button class="icon-btn top" id="notifBtn" aria-label="Bildirishnomalar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          <span class="notif-dot"></span>
+        </button>
+        <div class="user">
+          <div class="avatar">SY</div>
+          <div class="user-meta"><b>Soxit Yusupov</b><span>Loyiha egasi</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ================= DASHBOARD ================= -->
+      <section class="page active" id="page-dashboard">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="pulse"></span> 2026-yil mavsumi</div>
+            <h1 id="greeting">Xayrli kun, Soxit!</h1>
+            <p>Bugun <b id="todayLong">—</b>. Xo‘jalikning yer, ekin, hosil va moliya ko‘rsatkichlari bir joyda jamlangan.</p>
+            <div class="hero-actions">
+              <button class="btn primary" onclick="showPage('reports')">Hisobotni ko‘rish</button>
+              <button class="btn ghost-light" onclick="addFinance('expense')">Xarajat qo‘shish</button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <svg viewBox="0 0 320 170" fill="none">
+              <circle cx="253" cy="42" r="24" fill="#fde68a" opacity=".9"/>
+              <circle cx="253" cy="42" r="34" fill="#fde68a" opacity=".13"/>
+              <path d="M0 112c42-20 75-16 108-4 30 11 58 13 92 2 39-13 75-11 120 8v52H0v-58Z" fill="#65a30d" opacity=".38"/>
+              <path d="M0 132c50-14 88-9 122 2 35 11 67 9 103-2 33-10 61-9 95 4v34H0v-38Z" fill="#a3e635" opacity=".3"/>
+              <path d="M0 148c45-8 86-5 123 3 36 8 68 8 102 0 33-8 63-8 95 1v18H0v-22Z" fill="#4d7c0f" opacity=".55"/>
+              <path d="M18 128c0-13 7-23 19-27 2 13-5 24-19 27Z" fill="#bef264" opacity=".9"/>
+              <path d="M37 128c0-11-6-19-16-23-2 11 4 20 16 23Z" fill="#bef264" opacity=".7"/>
+              <path d="M37 128v26" stroke="#d9f99d" stroke-width="2" stroke-linecap="round"/>
+              <path d="M78 138c0-10 5-17 14-20 2 10-4 18-14 20Z" fill="#d9f99d" opacity=".8"/>
+              <path d="M92 138c0-8-4-14-12-17-1 8 4 15 12 17Z" fill="#d9f99d" opacity=".6"/>
+              <path d="M92 138v18" stroke="#d9f99d" stroke-width="2" stroke-linecap="round"/>
+              <rect x="218" y="112" width="44" height="28" rx="3" fill="#fef3c7" opacity=".9"/>
+              <path d="m214 112 26-18 26 18" stroke="#fde68a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="234" y="124" width="12" height="16" rx="1" fill="#92400e" opacity=".55"/>
+              <path d="M205 140h70" stroke="#fef3c7" stroke-width="2" opacity=".5"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <article class="kpi">
+            <div class="kpi-head">
+              <span class="kpi-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span>
+              <span class="trend" id="kpiAreaTrend">6 ta dala</span>
+            </div>
+            <div class="kpi-label">Umumiy yer maydoni</div>
+            <div class="kpi-value"><span id="kpiArea">55,0</span><small>ga</small></div>
+            <div class="kpi-foot"><span class="dot"></span><span id="kpiAreaFoot">Ekilgan: 51,7 ga</span></div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-head">
+              <span class="kpi-icon bg-lime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14c0-4 3-6.5 7.5-6.5C19.5 12 16 14 12 14Z"/><path d="M12 16c0-3-2.4-5-6-5 0 3 2.4 5 6 5Z"/></svg></span>
+              <span class="trend up" id="kpiCropTrend">5 ta ekin</span>
+            </div>
+            <div class="kpi-label">Ekin maydoni</div>
+            <div class="kpi-value"><span id="kpiCropArea">51,7</span><small>ga</small></div>
+            <div class="kpi-foot"><span class="dot"></span><span id="kpiCropFoot">Joriy mavsumda band</span></div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-head">
+              <span class="kpi-icon bg-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-2 9H6l-2-9Z"/><path d="M8.5 10 9.5 4h5l1 6"/><path d="M9 14v2M12 14v2M15 14v2"/></svg></span>
+              <span class="trend up">+8,4%</span>
+            </div>
+            <div class="kpi-label">Yalpi hosil</div>
+            <div class="kpi-value"><span id="kpiHarvest">205,9</span><small>tonna</small></div>
+            <div class="kpi-foot"><span class="dot"></span><span id="kpiHarvestFoot">5 ta ekin bo‘yicha</span></div>
+          </article>
+          <article class="kpi">
+            <div class="kpi-head">
+              <span class="kpi-icon bg-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H19v14H5.5A2.5 2.5 0 0 1 3 16.5v-9Z"/><path d="M3 8h16"/><circle cx="16.5" cy="13" r="1.2"/></svg></span>
+              <span class="trend up" id="kpiProfitTrend">66,2%</span>
+            </div>
+            <div class="kpi-label">Sof foyda</div>
+            <div class="kpi-value"><span id="kpiProfit">341,3</span><small>mln so‘m</small></div>
+            <div class="kpi-foot"><span class="dot"></span><span id="kpiProfitFoot">Daromadga nisbatan</span></div>
+          </article>
+        </div>
+
+        <div class="grid-2-1">
+          <article class="card">
+            <div class="card-head">
+              <div><h3>Daromad va xarajat dinamikasi</h3><p>2026-yil bo‘yicha oylik ko‘rsatkichlar, mln so‘m</p></div>
+              <span class="chip green">2026</span>
+            </div>
+            <div class="chart-wrap"><canvas id="chartFinance" height="270"></canvas></div>
+            <div class="chart-note">
+              <span class="legend-item"><i style="background:#16a34a"></i> Daromad</span>
+              <span class="legend-item"><i style="background:#f59e0b"></i> Xarajat</span>
+              <span class="legend-item"><i style="background:#d1fae5"></i> Daromad maydoni</span>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-head">
+              <div><h3>Yer taqsimoti</h3><p>Dalalar bo‘yicha joriy ekinlar</p></div>
+              <span class="chip">55 ga</span>
+            </div>
+            <div class="chart-wrap"><canvas id="chartFields" height="270"></canvas></div>
+          </article>
+        </div>
+
+        <div class="grid-1-1">
+          <article class="card">
+            <div class="card-head">
+              <div><h3>So‘nggi operatsiyalar</h3><p>Kirim va chiqimlar tarixidan oxirgi yozuvlar</p></div>
+              <button class="link-btn" onclick="showPage('finance')">Barchasi →</button>
+            </div>
+            <div class="table-wrap compact">
+              <table>
+                <thead><tr><th>Operatsiya</th><th>Sana</th><th class="td-right">Summa</th></tr></thead>
+                <tbody id="recentOps"></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-head">
+              <div><h3>Texnika holati</h3><p>Asosiy mashinalar va yoqilg‘i zaxirasi</p></div>
+              <button class="link-btn" onclick="showPage('machinery')">Batafsil →</button>
+            </div>
+            <div class="machine-mini" id="machineryMini"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================= FIELDS ================= -->
+      <section class="page" id="page-fields">
+        <div class="page-head">
+          <div><h2>Yer maydonlari</h2><p>Dalalar, tuproq tarkibi va sug‘orish tizimlari hisobi</p></div>
+          <button class="btn primary" onclick="addField()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Yangi dala
+          </button>
+        </div>
+        <div class="mini-stats" id="fieldStats"></div>
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="fieldSearch" placeholder="Dala nomi, ekin yoki tuproq bo‘yicha qidirish..." oninput="filters.fields=this.value;renderFields()">
+          </div>
+          <div class="toolbar-right"><span class="result-count" id="fieldCount"></span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Dala</th><th>Maydon</th><th>Tuproq</th><th>Sug‘orish</th><th>Joriy ekin</th><th>Holat</th><th class="td-right">Amallar</th></tr></thead>
+            <tbody id="fieldsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= CROPS ================= -->
+      <section class="page" id="page-crops">
+        <div class="page-head">
+          <div><h2>Ekinlar</h2><p>Ekish rejasi, maydonlar va kutilayotgan hosil</p></div>
+          <button class="btn primary" onclick="addCrop()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Yangi ekin
+          </button>
+        </div>
+        <div class="mini-stats" id="cropStats"></div>
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="cropSearch" placeholder="Ekin nomi yoki dala bo‘yicha qidirish..." oninput="filters.crops=this.value;renderCrops()">
+          </div>
+          <div class="toolbar-right"><span class="result-count" id="cropCount"></span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ekin</th><th>Dala</th><th>Maydon</th><th>Ekilgan sana</th><th>Kutilayotgan hosil</th><th>Holat</th><th class="td-right">Amallar</th></tr></thead>
+            <tbody id="cropsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= HARVEST ================= -->
+      <section class="page" id="page-harvest">
+        <div class="page-head">
+          <div><h2>Hosil hisobi</h2><p>Yig‘ib olingan mahsulot, sotuv va ombor qoldig‘i</p></div>
+          <button class="btn primary" onclick="addHarvest()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Hosil qo‘shish
+          </button>
+        </div>
+        <div class="mini-stats" id="harvestStats"></div>
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="harvestSearch" placeholder="Ekin yoki sifat bo‘yicha qidirish..." oninput="filters.harvest=this.value;renderHarvest()">
+          </div>
+          <div class="toolbar-right"><span class="result-count" id="harvestCount"></span></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Ekin</th><th>Sana</th><th>Yig‘ilgan</th><th>Sotilgan</th><th>Narx</th><th>Tushum</th><th>Sifat</th><th class="td-right">Amallar</th></tr></thead>
+            <tbody id="harvestBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= MACHINERY ================= -->
+      <section class="page" id="page-machinery">
+        <div class="page-head">
+          <div><h2>Texnika parki</h2><p>Traktorlar, kombaynlar va yordamchi agregatlar holati</p></div>
+          <button class="btn primary" onclick="addMachine()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Texnika qo‘shish
+          </button>
+        </div>
+        <div class="mini-stats" id="machineStats"></div>
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="machineSearch" placeholder="Texnika nomi yoki davlat raqami..." oninput="filters.machinery=this.value;renderMachinery()">
+          </div>
+          <div class="toolbar-right"><span class="result-count" id="machineCount"></span></div>
+        </div>
+        <div class="machine-grid" id="machineryGrid"></div>
+      </section>
+
+      <!-- ================= FINANCE ================= -->
+      <section class="page" id="page-finance">
+        <div class="page-head">
+          <div><h2>Moliya</h2><p>Daromad va xarajatlar, kassa harakati va foyda tahlili</p></div>
+          <button class="btn primary" onclick="addFinance('expense')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Yangi yozuv
+          </button>
+        </div>
+        <div class="finance-summary" id="financeSummary"></div>
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="financeSearch" placeholder="Kategoriya yoki izoh bo‘yicha qidirish..." oninput="filters.finance=this.value;renderFinance()">
+          </div>
+          <div class="toolbar-right">
+            <div class="filter-tabs" id="financeTabs">
+              <button class="active" onclick="setFinanceFilter('all',this)">Barchasi</button>
+              <button onclick="setFinanceFilter('income',this)">Daromad</button>
+              <button onclick="setFinanceFilter('expense',this)">Xarajat</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Sana</th><th>Turi</th><th>Kategoriya</th><th>Izoh</th><th class="td-right">Summa</th><th class="td-right">Amallar</th></tr></thead>
+            <tbody id="financeBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= REPORTS ================= -->
+      <section class="page" id="page-reports">
+        <div class="page-head no-print">
+          <div><h2>Hisobotlar</h2><p>Mavsum yakuni bo‘yicha moliyaviy va agrotexnik xulosa</p></div>
+          <div class="report-actions">
+            <button class="btn secondary" onclick="exportFinanceCSV()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+              CSV yuklash
+            </button>
+            <button class="btn primary" onclick="window.print()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 17h10v4H7z"/></svg>
+              Chop etish
+            </button>
+          </div>
+        </div>
+        <div class="report-head">
+          <div>
+            <div class="print-only" style="font-size:10px;color:#6d7f73;margin-bottom:4px">AGROBOSHQARUV · FERMER XO‘JALIGI</div>
+            <h3>2026-yil mavsumiy hisoboti</h3>
+            <p>Hisobot sanasi: <span id="reportDate">—</span> · Xorazm viloyati, Urganch tumani</p>
+          </div>
+          <span class="chip green">Yakuniy holat</span>
+        </div>
+        <div class="finance-summary" id="reportSummary"></div>
+        <div class="report-grid">
+          <div class="report-box">
+            <h4>Ekinlar bo‘yicha tushum</h4>
+            <div class="sub">Sotilgan hosil qiymati, mln so‘m</div>
+            <canvas id="chartRevenue" height="250"></canvas>
+          </div>
+          <div class="report-box">
+            <h4>Xarajatlar tarkibi</h4>
+            <div class="sub">Kategoriyalar bo‘yicha ulush</div>
+            <canvas id="chartExpenses" height="250"></canvas>
+          </div>
+        </div>
+        <div class="report-box report-table-wrap">
+          <h4>Oylik moliyaviy ko‘rsatkichlar</h4>
+          <div class="sub">Daromad, xarajat va sof natija, mln so‘m</div>
+          <div class="table-wrap" style="box-shadow:none;border:0">
+            <table>
+              <thead><tr><th>Oy</th><th class="td-right">Daromad</th><th class="td-right">Xarajat</th><th class="td-right">Sof natija</th><th class="td-right">Rentabellik</th></tr></thead>
+              <tbody id="reportMonthly"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SETTINGS ================= -->
+      <section class="page" id="page-settings">
+        <div class="page-head">
+          <div><h2>Sozlamalar</h2><p>Ma’lumotlarni saqlash, zaxiralash va ilova haqida ma’lumot</p></div>
+        </div>
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3>Ma’lumotlar bazasi</h3>
+            <p>Barcha yozuvlar brauzeringizning lokal xotirasida saqlanadi. Ma’lumotlarni JSON faylga zaxiralab, boshqa qurilmaga ko‘chirish mumkin.</p>
+            <div class="data-grid" id="dataGrid"></div>
+            <div class="storage-bar"><span id="storageBar"></span></div>
+            <div class="setting-row" style="margin-top:4px">
+              <div><div class="sr-title">Xotira hajmi</div><div class="sr-sub" id="storageText">—</div></div>
+              <span class="chip" id="storagePct">—</span>
+            </div>
+            <div class="settings-actions">
+              <button class="btn primary" onclick="exportJSON()">JSON zaxira</button>
+              <button class="btn secondary" onclick="document.getElementById('importFile').click()">Zaxiradan tiklash</button>
+              <input type="file" id="importFile" accept="application/json" hidden onchange="importJSON(this)">
+            </div>
+          </div>
+          <div class="settings-card">
+            <h3>Ilova haqida</h3>
+            <p>AgroBoshqaruv — fermer xo‘jaligining asosiy resurslarini yagona panelda boshqarish uchun mo‘ljallangan yakka sahifali web ilova.</p>
+            <div class="about-list">
+              <div class="about-row"><span>Versiya</span><b>1.0.0</b></div>
+              <div class="about-row"><span>Texnologiya</span><b>HTML5 · CSS3 · JavaScript</b></div>
+              <div class="about-row"><span>Ma’lumotlarni saqlash</span><b>localStorage</b></div>
+              <div class="about-row"><span>Muallif</span><b>Yusupov Soxit</b></div>
+              <div class="about-row"><span>Loyiha</span><b><a href="https://github.com/Soxit7898/fermer-xojaligi-boshqaruv" target="_blank" rel="noopener" style="color:#15803d">GitHub repozitoriyasi ↗</a></b></div>
+            </div>
+            <div class="note-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <span>Ilova o‘quv loyihasi sifatida yaratilgan. Demo ma’lumotlarni “Zaxirani tiklash” tugmasi orqali har doim qayta yuklash mumkin.</span>
+            </div>
+            <div class="settings-actions">
+              <button class="btn danger" onclick="resetDemo()">Demo ma’lumotlarni tiklash</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   AgroBoshqaruv — fermer xo‘jaligini boshqarish tizimi
+   Yakka sahifali ilova: HTML + CSS + JavaScript
+   ============================================================ */
+
+const $  = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+const STORAGE_KEY = "agroboshqaruv_v1";
+const MONTHS = ["Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek"];
+const MONTHS_FULL = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+
+const PALETTE = ["#16a34a", "#84cc16", "#f59e0b", "#3b82f6", "#8b5cf6", "#94a3b8", "#14b8a6", "#ec4899"];
+
+const ICON_EDIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+const ICON_TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>`;
+const ICON_CLOSE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+const ICON_CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>`;
+const ICON_INFO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`;
+
+const FIN_CATEGORIES = {
+  income: ["Hosil sotuvi", "Subsidiya", "Xizmat ko‘rsatish", "Boshqa daromad"],
+  expense: ["Urug‘ va ko‘chat", "O‘g‘it", "Yoqilg‘i", "Sug‘orish", "Ish haqi", "Texnika ta’miri", "Yer ijarasi", "Soliq va yig‘imlar", "Kredit foizi", "Boshqa xarajatlar"]
+};
+
+const STATUS_CLASS = {
+  "Ekilgan": "green", "Bo‘sh": "gray", "Dam olishda": "amber",
+  "Yakunlangan": "gray", "O‘sishda": "green", "Parvarishda": "blue",
+  "Ishlayapti": "green", "Ta’mirda": "amber", "Kutishda": "blue",
+  "Yuqori": "green", "O‘rta": "amber", "Past": "red"
+};
+
+const PAGE_META = {
+  dashboard: "Boshqaruv paneli",
+  fields: "Yer maydonlari",
+  crops: "Ekinlar",
+  harvest: "Hosil hisobi",
+  machinery: "Texnika parki",
+  finance: "Moliya",
+  reports: "Hisobotlar",
+  settings: "Sozlamalar"
+};
+
+const filters = { fields: "", crops: "", harvest: "", machinery: "", finance: "" };
+let financeFilter = "all";
+let db = loadDB();
+
+/* ---------------- Utilities ---------------- */
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function uid(prefix) {
+  return prefix + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3);
+}
+
+function fmt(value, digits = 1) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return "0";
+  return new Intl.NumberFormat("uz-UZ", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  }).format(num);
+}
+
+function fmtInt(value) {
+  return fmt(value, 0);
+}
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function formatDate(iso) {
+  if (!iso) return "—";
+  const parts = String(iso).slice(0, 10).split("-");
+  if (parts.length !== 3) return iso;
+  return `${parts[2]}.${parts[1]}.${parts[0]}`;
+}
+
+function dateLong(iso) {
+  const d = new Date(iso + "T00:00:00");
+  if (Number.isNaN(d.getTime())) return "—";
+  return `${d.getDate()}-${MONTHS_FULL[d.getMonth()]}, ${d.getFullYear()}-yil`;
+}
+
+function sum(list, key) {
+  return list.reduce((total, item) => total + (Number(key ? item[key] : item) || 0), 0);
+}
+
+function statusBadge(status) {
+  const cls = STATUS_CLASS[status] || "gray";
+  return `<span class="badge ${cls}">${esc(status)}</span>`;
+}
+
+function fieldName(id) {
+  const item = db.fields.find((f) => f.id === id);
+  return item ? item.name : "—";
+}
+
+function cropName(id) {
+  const item = db.crops.find((c) => c.id === id);
+  return item ? item.name : "—";
+}
+
+function cropById(id) {
+  return db.crops.find((c) => c.id === id);
+}
+
+function money(value) {
+  return `${fmt(value, 1)} <small>mln so‘m</small>`;
+}
+
+function niceStep(raw) {
+  if (raw <= 0) return 1;
+  const power = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / power;
+  let m;
+  if (n <= 1) m = 1;
+  else if (n <= 2) m = 2;
+  else if (n <= 2.5) m = 2.5;
+  else if (n <= 5) m = 5;
+  else m = 10;
+  return m * power;
+}
+
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------------- Demo data ---------------- */
+
+function seedDB() {
+  return {
+    fields: [
+      { id: "f1", name: "Shimoliy dala", area: 12.5, soil: "Bo‘z tuproq", irrigation: "Arik", crop: "Kuzgi bug‘doy", status: "Ekilgan", note: "2027-yil hosili uchun kuzgi bug‘doy ekilgan." },
+      { id: "f2", name: "Paxta dalasi", area: 15.0, soil: "Bo‘z tuproq", irrigation: "Arik", crop: "Paxta", status: "Ekilgan", note: "Paxta-108 navi, tomchilatib sug‘orishga o‘tkazilmoqda." },
+      { id: "f3", name: "Sholi maydoni", area: 10.0, soil: "Botqoqsimon", irrigation: "Arik", crop: "Sholi", status: "Ekilgan", note: "Suv rejimi kuniga ikki marta nazorat qilinadi." },
+      { id: "f4", name: "Poliz maydoni", area: 6.2, soil: "Qumloq", irrigation: "Tomchilatib", crop: "Poliz", status: "Ekilgan", note: "Qovun va tarvuz navlari aralash ekilgan." },
+      { id: "f5", name: "Bog‘ oldi", area: 8.0, soil: "Qumoq", irrigation: "Tomchilatib", crop: "Olma bog‘i", status: "Ekilgan", note: "8 gektar olma bog‘i, tomchilatib sug‘orish tizimi." },
+      { id: "f6", name: "Zaxira yer", area: 3.3, soil: "Sho‘rlangan", irrigation: "Yomg‘ir", crop: "Bo‘sh", status: "Bo‘sh", note: "Tuproqni yaxshilash uchun bir yil dam oldirilgan." }
+    ],
+    crops: [
+      { id: "c1", name: "Paxta", fieldId: "f2", area: 15, planted: "2026-04-20", expected: 46, status: "Yakunlangan", note: "Paxta-108 navi, 2026-yil hosili yig‘ib olindi." },
+      { id: "c2", name: "Bug‘doy", fieldId: "f1", area: 12.5, planted: "2025-10-05", expected: 60, status: "Yakunlangan", note: "Kuzgi bug‘doy, don sifatida topshirildi." },
+      { id: "c3", name: "Sholi", fieldId: "f3", area: 10, planted: "2026-05-12", expected: 52, status: "Yakunlangan", note: "Lazerli tekislashdan keyingi birinchi mavsum." },
+      { id: "c4", name: "Poliz", fieldId: "f4", area: 6.2, planted: "2026-04-25", expected: 24, status: "Yakunlangan", note: "Qovun, tarvuz va qovoq yetishtirildi." },
+      { id: "c5", name: "Olma bog‘i", fieldId: "f5", area: 8, planted: "2020-03-15", expected: 35, status: "Parvarishda", note: "Ko‘p yillik bog‘, har yili bahorda kesish ishlari." },
+      { id: "c6", name: "Kuzgi bug‘doy 2027", fieldId: "f1", area: 12.5, planted: "2026-10-18", expected: 62, status: "O‘sishda", note: "2027-yil hosili uchun yangi mavsum." }
+    ],
+    harvests: [
+      { id: "h1", cropId: "c1", date: "2026-10-12", qty: 44.8, sold: 40, price: 6.4, quality: "Yuqori", note: "Paxta zavodiga topshirildi." },
+      { id: "h2", cropId: "c2", date: "2026-06-28", qty: 58.2, sold: 58.2, price: 2.9, quality: "O‘rta", note: "Don qabul qilish punktiga sotildi." },
+      { id: "h3", cropId: "c3", date: "2026-10-20", qty: 49.5, sold: 45, price: 3.6, quality: "Yuqori", note: "Bir qismi omborda saqlanmoqda." },
+      { id: "h4", cropId: "c4", date: "2026-08-15", qty: 21.4, sold: 21.4, price: 4.2, quality: "Yuqori", note: "Bozorda to‘liq sotildi." },
+      { id: "h5", cropId: "c5", date: "2026-09-05", qty: 32.0, sold: 30, price: 5.0, quality: "O‘rta", note: "Ikki tonna bog‘da qayta ishlashga qoldirildi." }
+    ],
+    machinery: [
+      { id: "m1", name: "MTZ-82", type: "Traktor", plate: "82-345XA", year: 2018, status: "Ishlayapti", fuel: 72, service: "2026-12-15", note: "Asosiy dala ishlari uchun." },
+      { id: "m2", name: "John Deere 6120M", type: "Traktor", plate: "01-789BB", year: 2021, status: "Ishlayapti", fuel: 58, service: "2026-12-02", note: "Lizing asosida olingan." },
+      { id: "m3", name: "Case IH 420", type: "Paxta kombayni", plate: "10-234CA", year: 2019, status: "Ta’mirda", fuel: 34, service: "2026-11-28", note: "Gidravlik tizimda nosozlik." },
+      { id: "m4", name: "GM-80", type: "Don kombayni", plate: "08-112GM", year: 2017, status: "Ishlayapti", fuel: 81, service: "2026-12-10", note: "Bug‘doy yig‘imida ishlatilgan." },
+      { id: "m5", name: "KAMAZ 5320", type: "Yuk mashinasi", plate: "90-456KA", year: 2016, status: "Ishlayapti", fuel: 46, service: "2026-12-20", note: "Hosilni qabul punktiga tashish." },
+      { id: "m6", name: "Bizon-9", type: "Seyalka", plate: "30-778BZ", year: 2020, status: "Kutishda", fuel: 90, service: "2027-03-05", note: "Kuzgi ekishdan keyin saqlashga qo‘yilgan." },
+      { id: "m7", name: "TTZ-80", type: "Traktor", plate: "82-901TT", year: 2014, status: "Ta’mirda", fuel: 20, service: "2026-12-01", note: "Dvigatel kapital ta’mirda." }
+    ],
+    finance: [
+      { id: "t1", type: "expense", category: "Urug‘ va ko‘chat", date: "2026-03-10", amount: 52.4, note: "Paxta urug‘i va poliz ko‘chatlari" },
+      { id: "t2", type: "expense", category: "O‘g‘it", date: "2026-03-25", amount: 68.0, note: "Mineral o‘g‘itlar, birinchi oziqlantirish" },
+      { id: "t3", type: "expense", category: "Yoqilg‘i", date: "2026-04-05", amount: 24.5, note: "Dizel yoqilg‘i, bahorgi ishlar" },
+      { id: "t4", type: "expense", category: "Sug‘orish", date: "2026-04-18", amount: 12.8, note: "Nasos va ariq tozalash xarajatlari" },
+      { id: "t5", type: "expense", category: "Ish haqi", date: "2026-05-10", amount: 45.0, note: "Mavsumiy ishchilar, aprel-may" },
+      { id: "t6", type: "expense", category: "Texnika ta’miri", date: "2026-05-22", amount: 18.6, note: "MTZ-82 va seyalka ta’miri" },
+      { id: "t7", type: "expense", category: "O‘g‘it", date: "2026-06-15", amount: 34.0, note: "Ikkinchi oziqlantirish, sholi va paxta" },
+      { id: "t8", type: "income", category: "Hosil sotuvi", date: "2026-07-15", amount: 168.8, note: "Bug‘doy hosilini sotish" },
+      { id: "t9", type: "expense", category: "Yer ijarasi", date: "2026-07-01", amount: 60.0, note: "2026-yil uchun yer ijarasi" },
+      { id: "t10", type: "expense", category: "Yoqilg‘i", date: "2026-07-20", amount: 19.8, note: "O‘rim-yig‘im kampaniyasi" },
+      { id: "t11", type: "income", category: "Hosil sotuvi", date: "2026-08-20", amount: 89.9, note: "Poliz mahsulotlarini sotish" },
+      { id: "t12", type: "expense", category: "Ish haqi", date: "2026-08-10", amount: 45.0, note: "Mavsumiy ishchilar, iyun-iyul" },
+      { id: "t13", type: "income", category: "Hosil sotuvi", date: "2026-09-12", amount: 150.0, note: "Olma hosilini sotish" },
+      { id: "t14", type: "expense", category: "Kredit foizi", date: "2026-09-05", amount: 28.0, note: "Texnika lizingi bo‘yicha foiz" },
+      { id: "t15", type: "expense", category: "Texnika ta’miri", date: "2026-09-20", amount: 14.2, note: "Kombayn gidravlikasi" },
+      { id: "t16", type: "income", category: "Hosil sotuvi", date: "2026-10-18", amount: 256.0, note: "Paxta hosilini topshirish" },
+      { id: "t17", type: "expense", category: "Ish haqi", date: "2026-10-10", amount: 45.0, note: "Paxta terimi ishchilari" },
+      { id: "t18", type: "income", category: "Hosil sotuvi", date: "2026-10-25", amount: 162.0, note: "Sholi hosilini sotish" },
+      { id: "t19", type: "expense", category: "Soliq va yig‘imlar", date: "2026-10-28", amount: 22.0, note: "Yer solig‘i va boshqa to‘lovlar" },
+      { id: "t20", type: "income", category: "Subsidiya", date: "2026-11-05", amount: 30.0, note: "Suvni tejovchi texnologiyalar subsidiyasi" },
+      { id: "t21", type: "expense", category: "Yoqilg‘i", date: "2026-11-12", amount: 16.4, note: "Kuzgi ekish uchun yoqilg‘i" },
+      { id: "t22", type: "expense", category: "Boshqa xarajatlar", date: "2026-11-20", amount: 9.7, note: "Ofis va aloqa xarajatlari" }
+    ]
+  };
+}
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.fields) && Array.isArray(parsed.finance)) return parsed;
+    }
+  } catch (error) {
+    console.warn("Saqlangan ma’lumotlarni o‘qish imkoni bo‘lmadi", error);
+  }
+  return seedDB();
+}
+
+function saveDB() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  } catch (error) {
+    console.warn("Ma’lumotlarni saqlash imkoni bo‘lmadi", error);
+  }
+}
+
+/* ---------------- Navigation ---------------- */
+
+function showPage(name, silent = false) {
+  if (!PAGE_META[name]) name = "dashboard";
+  $$(".page").forEach((page) => page.classList.toggle("active", page.id === "page-" + name));
+  $$(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.page === name));
+  $("#crumb").textContent = PAGE_META[name];
+  document.title = PAGE_META[name] + " — AgroBoshqaruv";
+  if (!silent) {
+    try { history.replaceState(null, "", "#" + name); } catch (error) { /* file:// rejimida xavfsiz */ }
+  }
+  closeSidebar();
+  window.scrollTo(0, 0);
+  if (name === "dashboard" || name === "reports") {
+    requestAnimationFrame(() => requestAnimationFrame(drawCharts));
+    setTimeout(drawCharts, 360);
+  }
+}
+
+function route() {
+  const parts = location.hash.replace(/^#/, "").split("/");
+  const page = parts[0] || "dashboard";
+  showPage(page, true);
+  if (parts[1] === "new") {
+    setTimeout(() => {
+      if (page === "fields") addField();
+      else if (page === "crops") addCrop();
+      else if (page === "harvest") addHarvest();
+      else if (page === "machinery") addMachine();
+      else if (page === "finance") addFinance("expense");
+    }, 120);
+  }
+}
+
+function closeSidebar() {
+  $("#sidebar").classList.remove("open");
+  $("#sidebarBackdrop").classList.remove("show");
+}
+
+/* ---------------- Rendering: dashboard ---------------- */
+
+function financeTotals() {
+  const income = sum(db.finance.filter((f) => f.type === "income"), "amount");
+  const expense = sum(db.finance.filter((f) => f.type === "expense"), "amount");
+  return { income, expense, profit: income - expense };
+}
+
+function renderDashboard() {
+  const totalArea = sum(db.fields, "area");
+  const plantedArea = sum(db.fields.filter((f) => f.status === "Ekilgan"), "area");
+  const freeArea = totalArea - plantedArea;
+  const harvestTotal = sum(db.harvests, "qty");
+  const totals = financeTotals();
+  const margin = totals.income > 0 ? (totals.profit / totals.income) * 100 : 0;
+
+  $("#kpiArea").textContent = fmt(totalArea, 1);
+  $("#kpiAreaTrend").textContent = `${db.fields.length} ta dala`;
+  $("#kpiAreaFoot").textContent = `Ekilgan: ${fmt(plantedArea, 1)} ga · Bo‘sh: ${fmt(freeArea, 1)} ga`;
+
+  $("#kpiCropArea").textContent = fmt(plantedArea, 1);
+  $("#kpiCropTrend").textContent = `${db.crops.length} ta ekin`;
+  $("#kpiCropFoot").textContent = `Joriy mavsumda band`;
+
+  $("#kpiHarvest").textContent = fmt(harvestTotal, 1);
+  $("#kpiHarvestFoot").textContent = `${db.harvests.length} ta ekin bo‘yicha`;
+
+  $("#kpiProfit").textContent = fmt(totals.profit, 1);
+  $("#kpiProfitTrend").textContent = `${fmt(margin, 1)}%`;
+  $("#kpiProfitFoot").textContent = `Daromad: ${fmt(totals.income, 1)} mln`;
+
+  const recent = [...db.finance].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  $("#recentOps").innerHTML = recent.length ? recent.map((item) => {
+    const isIncome = item.type === "income";
+    return `<tr>
+      <td><div class="cell-main">
+        <span class="cell-icon ${isIncome ? "bg-green" : "bg-amber"}">${isIncome ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg>`}</span>
+        <div><div class="td-strong">${esc(item.category)}</div><div class="td-sub">${esc(item.note || "Izohsiz")}</div></div>
+      </div></td>
+      <td class="td-num" style="color:#6d7f73">${formatDate(item.date)}</td>
+      <td class="td-right td-strong" style="color:${isIncome ? "#15803d" : "#b45309"}">${isIncome ? "+" : "−"}${fmt(item.amount, 1)}</td>
+    </tr>`;
+  }).join("") : `<tr><td colspan="3"><div class="empty">Hozircha operatsiyalar yo‘q</div></td></tr>`;
+
+  const machines = db.machinery.slice(0, 4);
+  $("#machineryMini").innerHTML = machines.map((m) => {
+    const color = m.fuel >= 60 ? "#22c55e" : m.fuel >= 35 ? "#f59e0b" : "#ef4444";
+    return `<div class="mm-row">
+      <span class="mm-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10v9H3z"/><path d="M13 10h4l4 3.2V16h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg></span>
+      <div class="mm-main"><div class="mm-name">${esc(m.name)}</div><div class="mm-sub">${esc(m.type)} · ${statusBadge(m.status)}</div></div>
+      <div class="mm-right"><div class="mm-pct">${m.fuel}%</div><div class="progress"><span style="width:${m.fuel}%;background:${color}"></span></div></div>
+    </div>`;
+  }).join("");
+}
+
+/* ---------------- Rendering: fields ---------------- */
+
+function renderFields() {
+  const totalArea = sum(db.fields, "area");
+  const planted = sum(db.fields.filter((f) => f.status === "Ekilgan"), "area");
+  const free = sum(db.fields.filter((f) => f.status !== "Ekilgan"), "area");
+  $("#fieldStats").innerHTML = `
+    ${miniStat("bg-green", "Umumiy maydon", fmt(totalArea, 1), "ga", "map")}
+    ${miniStat("bg-lime", "Ekilgan", fmt(planted, 1), "ga", "sprout")}
+    ${miniStat("bg-amber", "Bo‘sh / dam", fmt(free, 1), "ga", "soil")}
+    ${miniStat("bg-blue", "Dalalar soni", db.fields.length, "ta", "grid")}`;
+
+  const q = filters.fields.trim().toLowerCase();
+  const list = db.fields.filter((f) => !q || [f.name, f.soil, f.crop, f.irrigation, f.status].join(" ").toLowerCase().includes(q));
+  $("#fieldCount").textContent = `${list.length} ta dala`;
+  $("#fieldsBody").innerHTML = list.length ? list.map((f) => `
+    <tr>
+      <td><div class="cell-main"><span class="cell-icon bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><div><div class="td-strong">${esc(f.name)}</div><div class="td-sub">${esc(f.note || "Izoh yo‘q")}</div></div></div></td>
+      <td class="td-num td-strong">${fmt(f.area, 1)} ga</td>
+      <td>${esc(f.soil)}</td>
+      <td>${esc(f.irrigation)}</td>
+      <td><span class="badge gray">${esc(f.crop)}</span></td>
+      <td>${statusBadge(f.status)}</td>
+      <td class="td-actions"><button class="icon-btn sm" title="Tahrirlash" onclick="editField('${f.id}')">${ICON_EDIT}</button><button class="icon-btn sm danger" title="O‘chirish" onclick="deleteField('${f.id}')">${ICON_TRASH}</button></td>
+    </tr>`).join("") : emptyRow(7, "Bu shartga mos dala topilmadi");
+}
+
+/* ---------------- Rendering: crops ---------------- */
+
+function renderCrops() {
+  const expected = sum(db.crops, "expected");
+  const active = db.crops.filter((c) => c.status === "O‘sishda" || c.status === "Parvarishda").length;
+  const done = db.crops.filter((c) => c.status === "Yakunlangan").length;
+  $("#cropStats").innerHTML = `
+    ${miniStat("bg-green", "Jami ekinlar", db.crops.length, "ta", "sprout")}
+    ${miniStat("bg-lime", "Joriy mavsum", active, "ta", "leaf")}
+    ${miniStat("bg-blue", "Yakunlangan", done, "ta", "check")}
+    ${miniStat("bg-amber", "Kutilayotgan hosil", fmt(expected, 1), "t", "basket")}`;
+
+  const q = filters.crops.trim().toLowerCase();
+  const list = db.crops.filter((c) => !q || [c.name, fieldName(c.fieldId), c.status].join(" ").toLowerCase().includes(q));
+  $("#cropCount").textContent = `${list.length} ta ekin`;
+  $("#cropsBody").innerHTML = list.length ? list.map((c) => `
+    <tr>
+      <td><div class="cell-main"><span class="cell-icon bg-lime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14c0-4 3-6.5 7.5-6.5C19.5 12 16 14 12 14Z"/><path d="M12 16c0-3-2.4-5-6-5 0 3 2.4 5 6 5Z"/></svg></span><div><div class="td-strong">${esc(c.name)}</div><div class="td-sub">${esc(c.note || "Izoh yo‘q")}</div></div></div></td>
+      <td>${esc(fieldName(c.fieldId))}</td>
+      <td class="td-num">${fmt(c.area, 1)} ga</td>
+      <td class="td-num">${formatDate(c.planted)}</td>
+      <td class="td-num td-strong">${fmt(c.expected, 1)} t</td>
+      <td>${statusBadge(c.status)}</td>
+      <td class="td-actions"><button class="icon-btn sm" title="Tahrirlash" onclick="editCrop('${c.id}')">${ICON_EDIT}</button><button class="icon-btn sm danger" title="O‘chirish" onclick="deleteCrop('${c.id}')">${ICON_TRASH}</button></td>
+    </tr>`).join("") : emptyRow(7, "Bu shartga mos ekin topilmadi");
+}
+
+/* ---------------- Rendering: harvest ---------------- */
+
+function renderHarvest() {
+  const qty = sum(db.harvests, "qty");
+  const sold = sum(db.harvests, "sold");
+  const revenue = sum(db.harvests.map((h) => ({ v: h.sold * h.price })), "v");
+  $("#harvestStats").innerHTML = `
+    ${miniStat("bg-amber", "Yalpi hosil", fmt(qty, 1), "t", "basket")}
+    ${miniStat("bg-green", "Sotilgan", fmt(sold, 1), "t", "check")}
+    ${miniStat("bg-blue", "Ombor qoldig‘i", fmt(qty - sold, 1), "t", "box")}
+    ${miniStat("bg-lime", "Tushum", fmt(revenue, 1), "mln", "wallet")}`;
+
+  const q = filters.harvest.trim().toLowerCase();
+  const list = db.harvests.filter((h) => !q || [cropName(h.cropId), h.quality, h.note].join(" ").toLowerCase().includes(q));
+  $("#harvestCount").textContent = `${list.length} ta yozuv`;
+  $("#harvestBody").innerHTML = list.length ? list.map((h) => `
+    <tr>
+      <td><div class="cell-main"><span class="cell-icon bg-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-2 9H6l-2-9Z"/><path d="M8.5 10 9.5 4h5l1 6"/><path d="M9 14v2M12 14v2M15 14v2"/></svg></span><div><div class="td-strong">${esc(cropName(h.cropId))}</div><div class="td-sub">${esc(h.note || "Izoh yo‘q")}</div></div></div></td>
+      <td class="td-num">${formatDate(h.date)}</td>
+      <td class="td-num">${fmt(h.qty, 1)} t</td>
+      <td class="td-num">${fmt(h.sold, 1)} t</td>
+      <td class="td-num">${fmt(h.price, 1)} mln/t</td>
+      <td class="td-num td-strong" style="color:#15803d">${fmt(h.sold * h.price, 1)} mln</td>
+      <td>${statusBadge(h.quality)}</td>
+      <td class="td-actions"><button class="icon-btn sm" title="Tahrirlash" onclick="editHarvest('${h.id}')">${ICON_EDIT}</button><button class="icon-btn sm danger" title="O‘chirish" onclick="deleteHarvest('${h.id}')">${ICON_TRASH}</button></td>
+    </tr>`).join("") : emptyRow(8, "Hosil yozuvlari topilmadi");
+}
+
+/* ---------------- Rendering: machinery ---------------- */
+
+function renderMachinery() {
+  const working = db.machinery.filter((m) => m.status === "Ishlayapti").length;
+  const repair = db.machinery.filter((m) => m.status === "Ta’mirda").length;
+  const waiting = db.machinery.filter((m) => m.status === "Kutishda").length;
+  $("#machineStats").innerHTML = `
+    ${miniStat("bg-green", "Jami texnika", db.machinery.length, "ta", "truck")}
+    ${miniStat("bg-lime", "Ishlayapti", working, "ta", "check")}
+    ${miniStat("bg-amber", "Ta’mirda", repair, "ta", "wrench")}
+    ${miniStat("bg-blue", "Kutishda", waiting, "ta", "clock")}`;
+
+  const q = filters.machinery.trim().toLowerCase();
+  const list = db.machinery.filter((m) => !q || [m.name, m.type, m.plate, m.status].join(" ").toLowerCase().includes(q));
+  $("#machineCount").textContent = `${list.length} ta texnika`;
+  $("#machineryGrid").innerHTML = list.length ? list.map((m) => {
+    const fuelColor = m.fuel >= 60 ? "#22c55e" : m.fuel >= 35 ? "#f59e0b" : "#ef4444";
+    return `<article class="machine-card">
+      <div class="machine-top">
+        <span class="machine-avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10v9H3z"/><path d="M13 10h4l4 3.2V16h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg></span>
+        ${statusBadge(m.status)}
+      </div>
+      <div class="machine-name">${esc(m.name)}</div>
+      <div class="machine-meta">${esc(m.type)} · ${esc(m.plate)} · ${m.year}</div>
+      <div class="machine-specs"><span>Yoqilg‘i: <b>${m.fuel}%</b></span><span>Xizmat: <b>${formatDate(m.service)}</b></span></div>
+      <div class="fuel-line"><div class="progress"><span style="width:${m.fuel}%;background:${fuelColor}"></span></div></div>
+      <div class="machine-foot">
+        <span>${esc(m.note || "")}</span>
+        <span><button class="icon-btn sm" title="Tahrirlash" onclick="editMachine('${m.id}')">${ICON_EDIT}</button><button class="icon-btn sm danger" title="O‘chirish" onclick="deleteMachine('${m.id}')">${ICON_TRASH}</button></span>
+      </div>
+    </article>`;
+  }).join("") : `<div class="empty" style="grid-column:1/-1">Texnika topilmadi</div>`;
+}
+
+/* ---------------- Rendering: finance ---------------- */
+
+function renderFinance() {
+  const totals = financeTotals();
+  $("#financeSummary").innerHTML = `
+    <div class="fin-card">
+      <div class="fin-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m6 11 6-6 6 6"/></svg> Umumiy daromad</div>
+      <div class="fin-value">${fmt(totals.income, 1)}<small>mln so‘m</small></div>
+      <div class="fin-foot">${db.finance.filter((f) => f.type === "income").length} ta kirim yozuvi</div>
+    </div>
+    <div class="fin-card expense">
+      <div class="fin-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg> Umumiy xarajat</div>
+      <div class="fin-value">${fmt(totals.expense, 1)}<small>mln so‘m</small></div>
+      <div class="fin-foot">${db.finance.filter((f) => f.type === "expense").length} ta chiqim yozuvi</div>
+    </div>
+    <div class="fin-card profit">
+      <div class="fin-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/></svg> Sof foyda</div>
+      <div class="fin-value">${fmt(totals.profit, 1)}<small>mln so‘m</small></div>
+      <div class="fin-foot">Rentabellik: ${totals.income ? fmt((totals.profit / totals.income) * 100, 1) : "0,0"}%</div>
+    </div>`;
+
+  const q = filters.finance.trim().toLowerCase();
+  const list = db.finance
+    .filter((f) => financeFilter === "all" || f.type === financeFilter)
+    .filter((f) => !q || [f.category, f.note, f.type === "income" ? "daromad" : "xarajat"].join(" ").toLowerCase().includes(q))
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  $("#financeBody").innerHTML = list.length ? list.map((f) => {
+    const isIncome = f.type === "income";
+    return `<tr>
+      <td class="td-num">${formatDate(f.date)}</td>
+      <td><span class="badge ${isIncome ? "green" : "amber"}">${isIncome ? "Daromad" : "Xarajat"}</span></td>
+      <td class="td-strong">${esc(f.category)}</td>
+      <td style="color:#6d7f73">${esc(f.note || "—")}</td>
+      <td class="td-right td-num td-strong" style="color:${isIncome ? "#15803d" : "#b45309"}">${isIncome ? "+" : "−"}${fmt(f.amount, 1)} mln</td>
+      <td class="td-actions"><button class="icon-btn sm" title="Tahrirlash" onclick="editFinance('${f.id}')">${ICON_EDIT}</button><button class="icon-btn sm danger" title="O‘chirish" onclick="deleteFinance('${f.id}')">${ICON_TRASH}</button></td>
+    </tr>`;
+  }).join("") : emptyRow(6, "Bu shartga mos moliyaviy yozuv topilmadi");
+}
+
+function setFinanceFilter(type, btn) {
+  financeFilter = type;
+  $$("#financeTabs button").forEach((b) => b.classList.toggle("active", b === btn));
+  renderFinance();
+}
+
+/* ---------------- Rendering: reports ---------------- */
+
+function renderReports() {
+  const totals = financeTotals();
+  const margin = totals.income > 0 ? (totals.profit / totals.income) * 100 : 0;
+  $("#reportDate").textContent = dateLong(todayISO());
+  $("#reportSummary").innerHTML = `
+    <div class="fin-card">
+      <div class="fin-label">Mavsum daromadi</div>
+      <div class="fin-value">${fmt(totals.income, 1)}<small>mln so‘m</small></div>
+      <div class="fin-foot">${db.finance.filter((f) => f.type === "income").length} ta kirim</div>
+    </div>
+    <div class="fin-card expense">
+      <div class="fin-label">Mavsum xarajati</div>
+      <div class="fin-value">${fmt(totals.expense, 1)}<small>mln so‘m</small></div>
+      <div class="fin-foot">${db.finance.filter((f) => f.type === "expense").length} ta chiqim</div>
+    </div>
+    <div class="fin-card profit">
+      <div class="fin-label">Sof foyda</div>
+      <div class="fin-value">${fmt(totals.profit, 1)}<small>mln so‘m</small></div>
+      <div class="fin-foot">Rentabellik: ${fmt(margin, 1)}%</div>
+    </div>`;
+
+  const rows = monthlyFinance();
+  $("#reportMonthly").innerHTML = rows.map((r) => {
+    const profit = r.income - r.expense;
+    const marginRow = r.income > 0 ? (profit / r.income) * 100 : null;
+    return `<tr>
+      <td class="td-strong">${r.month}</td>
+      <td class="td-right td-num">${r.income ? fmt(r.income, 1) : "—"}</td>
+      <td class="td-right td-num">${r.expense ? fmt(r.expense, 1) : "—"}</td>
+      <td class="td-right td-num td-strong" style="color:${profit >= 0 ? "#15803d" : "#b91c1c"}">${profit ? (profit > 0 ? "+" : "") + fmt(profit, 1) : "—"}</td>
+      <td class="td-right td-num">${marginRow === null ? "—" : fmt(marginRow, 1) + "%"}</td>
+    </tr>`;
+  }).join("") + `<tr style="background:#f9fbf7">
+      <td class="td-strong">Jami</td>
+      <td class="td-right td-num td-strong">${fmt(totals.income, 1)}</td>
+      <td class="td-right td-num td-strong">${fmt(totals.expense, 1)}</td>
+      <td class="td-right td-num td-strong" style="color:#15803d">+${fmt(totals.profit, 1)}</td>
+      <td class="td-right td-num td-strong">${fmt(margin, 1)}%</td>
+    </tr>`;
+}
+
+function monthlyFinance() {
+  const income = Array(12).fill(0);
+  const expense = Array(12).fill(0);
+  db.finance.forEach((item) => {
+    const month = Number(String(item.date).slice(5, 7)) - 1;
+    if (month < 0 || month > 11) return;
+    if (item.type === "income") income[month] += Number(item.amount) || 0;
+    else expense[month] += Number(item.amount) || 0;
+  });
+  return MONTHS.map((month, index) => ({ month, income: income[index], expense: expense[index] }));
+}
+
+/* ---------------- Rendering: settings ---------------- */
+
+function renderSettings() {
+  const bytes = new Blob([JSON.stringify(db)]).size;
+  const kb = bytes / 1024;
+  const quota = 5 * 1024 * 1024;
+  const pct = Math.min(100, (bytes / quota) * 100);
+  const totalRecords = db.fields.length + db.crops.length + db.harvests.length + db.machinery.length + db.finance.length;
+  $("#dataGrid").innerHTML = `
+    <div class="data-cell"><b>${db.fields.length}</b><span>Yer maydoni</span></div>
+    <div class="data-cell"><b>${db.crops.length}</b><span>Ekin yozuvi</span></div>
+    <div class="data-cell"><b>${db.harvests.length}</b><span>Hosil yozuvi</span></div>
+    <div class="data-cell"><b>${db.machinery.length}</b><span>Texnika</span></div>
+    <div class="data-cell"><b>${db.finance.length}</b><span>Moliya yozuvi</span></div>
+    <div class="data-cell"><b>${totalRecords}</b><span>Jami yozuv</span></div>`;
+  $("#storageBar").style.width = Math.max(2, pct) + "%";
+  $("#storageText").textContent = `${fmt(kb, 1)} KB / 5 MB`;
+  $("#storagePct").textContent = `${fmt(pct, 2)}%`;
+}
+
+/* ---------------- Mini stat helper ---------------- */
+
+function miniStat(color, label, value, unit, icon) {
+  const icons = {
+    map: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20V6.5Z"/><path d="M9 4v13.5M15 6.5V20"/></svg>`,
+    sprout: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7"/><path d="M12 14c0-4 3-6.5 7.5-6.5C19.5 12 16 14 12 14Z"/><path d="M12 16c0-3-2.4-5-6-5 0 3 2.4 5 6 5Z"/></svg>`,
+    soil: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17c3-2 5-2 8 0s5 2 8 0"/><path d="M3 12c3-2 5-2 8 0s5 2 8 0"/><path d="M3 7c3-2 5-2 8 0s5 2 8 0"/></svg>`,
+    grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`,
+    leaf: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4C10 4 4 9 4 17c0 2 1 3 3 3 8 0 13-6 13-16Z"/><path d="M4 20c2-6 6-10 12-13"/></svg>`,
+    check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16 9"/></svg>`,
+    basket: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16l-2 9H6l-2-9Z"/><path d="M8.5 10 9.5 4h5l1 6"/><path d="M9 14v2M12 14v2M15 14v2"/></svg>`,
+    box: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>`,
+    wallet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H19v14H5.5A2.5 2.5 0 0 1 3 16.5v-9Z"/><path d="M3 8h16"/><circle cx="16.5" cy="13" r="1.2"/></svg>`,
+    truck: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10v9H3z"/><path d="M13 10h4l4 3.2V16h-8z"/><circle cx="7" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>`,
+    wrench: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.8 2.8-2.5-2.5 2.3-3.3Z"/></svg>`,
+    clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`
+  };
+  return `<div class="mini-stat"><span class="ms-icon ${color}">${icons[icon] || icons.grid}</span><div><div class="ms-label">${label}</div><div class="ms-value">${value} <small>${unit}</small></div></div></div>`;
+}
+
+function emptyRow(colspan, text) {
+  return `<tr><td colspan="${colspan}"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>${esc(text)}</div></td></tr>`;
+}
+
+/* ---------------- Charts ---------------- */
+
+function drawCharts() {
+  if ($("#page-dashboard").classList.contains("active")) {
+    const months = monthlyFinance();
+    drawLineChart($("#chartFinance"), months.map((m) => m.month), months.map((m) => m.income), months.map((m) => m.expense));
+
+    const grouped = new Map();
+    db.fields.forEach((f) => {
+      const key = f.crop || "Boshqa";
+      grouped.set(key, (grouped.get(key) || 0) + Number(f.area || 0));
+    });
+    const items = Array.from(grouped.entries()).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+    drawDonut($("#chartFields"), items, fmt(sum(db.fields, "area"), 1), "gektar");
+  }
+
+  if ($("#page-reports").classList.contains("active")) {
+    const revenueMap = new Map();
+    db.harvests.forEach((h) => {
+      const name = cropName(h.cropId);
+      revenueMap.set(name, (revenueMap.get(name) || 0) + Number(h.sold || 0) * Number(h.price || 0));
+    });
+    const revenue = Array.from(revenueMap.entries()).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+    drawBarChart($("#chartRevenue"), revenue.map((r) => r.label), revenue.map((r) => r.value));
+
+    const expenseMap = new Map();
+    db.finance.filter((f) => f.type === "expense").forEach((f) => {
+      expenseMap.set(f.category, (expenseMap.get(f.category) || 0) + Number(f.amount || 0));
+    });
+    let expenses = Array.from(expenseMap.entries()).map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+    if (expenses.length > 5) {
+      const rest = expenses.slice(5).reduce((s, e) => s + e.value, 0);
+      expenses = expenses.slice(0, 5).concat([{ label: "Boshqa", value: rest }]);
+    }
+    const totalExpense = sum(db.finance.filter((f) => f.type === "expense"), "amount");
+    drawDonut($("#chartExpenses"), expenses, fmt(totalExpense, 1), "mln so‘m");
+  }
+}
+
+function prepareCanvas(canvas, height) {
+  if (!canvas) return null;
+  const rect = canvas.getBoundingClientRect();
+  const width = Math.floor(rect.width);
+  if (width < 60) return null;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.floor(width * dpr);
+  canvas.height = Math.floor(height * dpr);
+  canvas.style.width = "100%";
+  canvas.style.height = height + "px";
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  return { ctx, width, height };
+}
+
+function drawLineChart(canvas, labels, income, expense) {
+  const prepared = prepareCanvas(canvas, 270);
+  if (!prepared) return;
+  const { ctx, width: w, height: h } = prepared;
+  const padL = 38, padR = 12, padT = 18, padB = 28;
+  const cw = w - padL - padR;
+  const ch = h - padT - padB;
+  const maxValue = Math.max(...income, ...expense, 1);
+  const step = niceStep(maxValue / 4);
+  const max = Math.ceil(maxValue / step) * step;
+  const gridCount = Math.max(1, Math.round(max / step));
+  const x = (i) => padL + (i / (labels.length - 1)) * cw;
+  const y = (v) => padT + ch - (v / max) * ch;
+
+  ctx.font = "10px 'Segoe UI', system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= gridCount; i++) {
+    const value = (max / gridCount) * i;
+    const yy = y(value);
+    ctx.strokeStyle = "#edf2ea";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, yy);
+    ctx.lineTo(w - padR, yy);
+    ctx.stroke();
+    ctx.fillStyle = "#93a196";
+    ctx.textAlign = "right";
+    ctx.fillText(fmt(value, 0), padL - 8, yy);
+  }
+
+  ctx.textAlign = "center";
+  labels.forEach((label, i) => {
+    if (w < 540 && i % 2 !== 0) return;
+    ctx.fillStyle = "#8b9a90";
+    ctx.fillText(label, x(i), h - 10);
+  });
+
+  const gradient = ctx.createLinearGradient(0, padT, 0, padT + ch);
+  gradient.addColorStop(0, "rgba(22,163,74,.18)");
+  gradient.addColorStop(1, "rgba(22,163,74,0)");
+  ctx.beginPath();
+  income.forEach((value, i) => {
+    if (i === 0) ctx.moveTo(x(i), y(value));
+    else ctx.lineTo(x(i), y(value));
+  });
+  ctx.lineTo(x(income.length - 1), padT + ch);
+  ctx.lineTo(x(0), padT + ch);
+  ctx.closePath();
+  ctx.fillStyle = gradient;
+  ctx.fill();
+
+  const series = [
+    { data: income, color: "#16a34a" },
+    { data: expense, color: "#f59e0b" }
+  ];
+  series.forEach((s) => {
+    ctx.beginPath();
+    s.data.forEach((value, i) => {
+      if (i === 0) ctx.moveTo(x(i), y(value));
+      else ctx.lineTo(x(i), y(value));
+    });
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+    s.data.forEach((value, i) => {
+      ctx.beginPath();
+      ctx.arc(x(i), y(value), 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    });
+  });
+}
+
+function drawDonut(canvas, items, centerValue, centerUnit) {
+  const prepared = prepareCanvas(canvas, 260);
+  if (!prepared) return;
+  const { ctx, width: w, height: h } = prepared;
+  const total = items.reduce((s, item) => s + item.value, 0);
+  if (!total) {
+    ctx.fillStyle = "#93a196";
+    ctx.font = "12px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Ma’lumot yo‘q", w / 2, h / 2);
+    return;
+  }
+  const cx = w * 0.32;
+  const cy = h / 2;
+  const radius = Math.min(82, h * 0.32, w * 0.24);
+  const inner = radius - 23;
+  let angle = -Math.PI / 2;
+
+  items.forEach((item, index) => {
+    const part = (item.value / total) * Math.PI * 2;
+    const gap = 0.012;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, angle + gap, angle + part - gap);
+    ctx.arc(cx, cy, inner, angle + part - gap, angle + gap, true);
+    ctx.closePath();
+    ctx.fillStyle = PALETTE[index % PALETTE.length];
+    ctx.fill();
+    angle += part;
+  });
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#1b2b22";
+  ctx.font = "700 19px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText(centerValue, cx, cy - 5);
+  ctx.fillStyle = "#8b9a90";
+  ctx.font = "10px 'Segoe UI', system-ui, sans-serif";
+  ctx.fillText(centerUnit, cx, cy + 13);
+
+  const legendX = w * 0.60;
+  let legendY = Math.max(30, h / 2 - (items.length * 23) / 2 + 8);
+  items.forEach((item, index) => {
+    ctx.fillStyle = PALETTE[index % PALETTE.length];
+    ctx.beginPath();
+    ctx.roundRect(legendX, legendY - 4, 8, 8, 2);
+    ctx.fill();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#52645a";
+    ctx.font = "10.5px 'Segoe UI', system-ui, sans-serif";
+    const label = item.label.length > 17 ? item.label.slice(0, 16) + "…" : item.label;
+    ctx.fillText(label, legendX + 13, legendY);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#1b2b22";
+    ctx.font = "600 10.5px 'Segoe UI', system-ui, sans-serif";
+    ctx.fillText(fmt(item.value, 1), w - 6, legendY);
+    legendY += 23;
+  });
+}
+
+function drawBarChart(canvas, labels, values) {
+  const prepared = prepareCanvas(canvas, 250);
+  if (!prepared) return;
+  const { ctx, width: w, height: h } = prepared;
+  const padL = 34, padR = 10, padT = 20, padB = 38;
+  const cw = w - padL - padR;
+  const ch = h - padT - padB;
+  const rawMax = Math.max(...values, 1) * 1.1;
+  const step = niceStep(rawMax / 4);
+  const max = Math.ceil(rawMax / step) * step;
+  const gridCount = Math.max(1, Math.round(max / step));
+  const slot = cw / Math.max(labels.length, 1);
+  const barWidth = Math.min(46, slot * 0.52);
+
+  ctx.font = "10px 'Segoe UI', system-ui, sans-serif";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= gridCount; i++) {
+    const value = (max / gridCount) * i;
+    const yy = padT + ch - (value / max) * ch;
+    ctx.strokeStyle = "#edf2ea";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, yy);
+    ctx.lineTo(w - padR, yy);
+    ctx.stroke();
+    ctx.fillStyle = "#93a196";
+    ctx.textAlign = "right";
+    ctx.fillText(fmt(value, 0), padL - 7, yy);
+  }
+
+  labels.forEach((label, index) => {
+    const value = values[index];
+    const cx = padL + slot * index + slot / 2;
+    const barH = (value / max) * ch;
+    const x0 = cx - barWidth / 2;
+    const y0 = padT + ch - barH;
+    const gradient = ctx.createLinearGradient(0, y0, 0, padT + ch);
+    gradient.addColorStop(0, "#22c55e");
+    gradient.addColorStop(1, "#15803d");
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.roundRect(x0, y0, barWidth, barH, [5, 5, 0, 0]);
+    ctx.fill();
+    ctx.fillStyle = "#1b2b22";
+    ctx.font = "600 9.5px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(fmt(value, 0), cx, Math.max(10, y0 - 9));
+    ctx.fillStyle = "#6d7f73";
+    ctx.font = "10px 'Segoe UI', system-ui, sans-serif";
+    const short = label.length > 10 ? label.slice(0, 9) + "…" : label;
+    ctx.fillText(short, cx, h - 13);
+  });
+}
+
+/* ---------------- Modal ---------------- */
+
+function openForm(options) {
+  const { title, subtitle = "", fields, values = {}, submitText = "Saqlash", onSubmit, wide = false } = options;
+  const root = $("#modalRoot");
+  const body = fields.map((field) => {
+    const value = values[field.name] !== undefined ? values[field.name] : (field.default ?? "");
+    return `<div class="field ${field.col === 2 ? "col-2" : ""}">
+      <label for="fld_${field.name}">${esc(field.label)}${field.required ? " <em>*</em>" : ""}</label>
+      ${formControl(field, value)}
+      ${field.hint ? `<span class="hint">${esc(field.hint)}</span>` : ""}
+    </div>`;
+  }).join("");
+
+  root.innerHTML = `<div class="modal-overlay" id="modalOverlay">
+    <div class="modal ${wide ? "wide" : ""}" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div><h3 id="modalTitle">${esc(title)}</h3>${subtitle ? `<p>${esc(subtitle)}</p>` : ""}</div>
+        <button class="icon-btn" type="button" onclick="closeModal()" aria-label="Yopish">${ICON_CLOSE}</button>
+      </div>
+      <form id="entityForm" novalidate>
+        <div class="modal-body"><div class="form-grid">${body}</div></div>
+        <div class="modal-foot">
+          <button class="btn secondary" type="button" onclick="closeModal()">Bekor qilish</button>
+          <button class="btn primary" type="submit">${esc(submitText)}</button>
+        </div>
+      </form>
+    </div>
+  </div>`;
+
+  document.body.style.overflow = "hidden";
+  const overlay = $("#modalOverlay");
+  const form = $("#entityForm");
+  overlay.addEventListener("mousedown", (event) => {
+    if (event.target === overlay) closeModal();
+  });
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const data = {};
+    fields.forEach((field) => {
+      const input = form.elements[field.name];
+      const raw = input ? input.value : "";
+      data[field.name] = field.type === "number" ? Number(raw || 0) : String(raw).trim();
+    });
+    const result = onSubmit(data);
+    if (result !== false) closeModal();
+  });
+  setTimeout(() => {
+    const first = form.querySelector("input, select, textarea");
+    if (first) first.focus();
+  }, 80);
+}
+
+function formControl(field, value) {
+  const id = "fld_" + field.name;
+  const required = field.required ? "required" : "";
+  if (field.type === "select") {
+    const options = (field.options || []).map((option) => {
+      const optionValue = typeof option === "string" ? option : option.value;
+      const optionLabel = typeof option === "string" ? option : option.label;
+      return `<option value="${esc(optionValue)}" ${String(value) === String(optionValue) ? "selected" : ""}>${esc(optionLabel)}</option>`;
+    }).join("");
+    return `<select id="${id}" name="${field.name}" ${required}>${options}</select>`;
+  }
+  if (field.type === "textarea") {
+    return `<textarea id="${id}" name="${field.name}" placeholder="${esc(field.placeholder || "")}" ${required}>${esc(value)}</textarea>`;
+  }
+  const type = field.type || "text";
+  const step = field.step ? `step="${field.step}"` : (type === "number" ? `step="any"` : "");
+  const min = field.min !== undefined ? `min="${field.min}"` : "";
+  const max = field.max !== undefined ? `max="${field.max}"` : "";
+  return `<input id="${id}" name="${field.name}" type="${type}" value="${esc(value)}" placeholder="${esc(field.placeholder || "")}" ${step} ${min} ${max} ${required}>`;
+}
+
+function closeModal() {
+  $("#modalRoot").innerHTML = "";
+  document.body.style.overflow = "";
+}
+
+function confirmDialog(options) {
+  const { title = "Tasdiqlaysizmi?", message, confirmText = "O‘chirish", onConfirm } = options;
+  $("#modalRoot").innerHTML = `<div class="modal-overlay" id="modalOverlay">
+    <div class="modal" style="max-width:440px" role="dialog" aria-modal="true">
+      <div class="modal-head"><div><h3>${esc(title)}</h3></div><button class="icon-btn" type="button" onclick="closeModal()" aria-label="Yopish">${ICON_CLOSE}</button></div>
+      <div class="confirm-body">${message}</div>
+      <div class="confirm-actions">
+        <button class="btn secondary" type="button" onclick="closeModal()">Bekor qilish</button>
+        <button class="btn danger" type="button" id="confirmYes">${esc(confirmText)}</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.style.overflow = "hidden";
+  $("#confirmYes").addEventListener("click", () => {
+    closeModal();
+    onConfirm();
+  });
+  $("#modalOverlay").addEventListener("mousedown", (event) => {
+    if (event.target.id === "modalOverlay") closeModal();
+  });
+}
+
+function toast(message, type = "success") {
+  const root = $("#toastRoot");
+  const el = document.createElement("div");
+  el.className = "toast " + (type === "error" ? "error" : "");
+  el.innerHTML = `${type === "error" ? ICON_INFO : ICON_CHECK}<span>${esc(message)}</span>`;
+  root.appendChild(el);
+  setTimeout(() => {
+    el.classList.add("out");
+    setTimeout(() => el.remove(), 220);
+  }, 2800);
+}
+
+/* ---------------- CRUD: fields ---------------- */
+
+function addField() {
+  openForm({
+    title: "Yangi dala",
+    subtitle: "Yer maydoni ma’lumotlarini kiriting",
+    fields: [
+      { name: "name", label: "Dala nomi", type: "text", required: true, col: 2, placeholder: "Masalan: Shimoliy dala" },
+      { name: "area", label: "Maydoni (ga)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "soil", label: "Tuproq turi", type: "select", options: ["Bo‘z tuproq", "Qumoq", "Qumloq", "Botqoqsimon", "Sho‘rlangan"] },
+      { name: "irrigation", label: "Sug‘orish turi", type: "select", options: ["Arik", "Tomchilatib", "Yomg‘irlatib", "Nasos"] },
+      { name: "crop", label: "Joriy ekin", type: "text", placeholder: "Masalan: Paxta" },
+      { name: "status", label: "Holati", type: "select", options: ["Ekilgan", "Bo‘sh", "Dam olishda"] },
+      { name: "note", label: "Izoh", type: "textarea", col: 2, placeholder: "Dala haqida qisqacha ma’lumot" }
+    ],
+    values: { status: "Ekilgan", irrigation: "Arik", soil: "Bo‘z tuproq" },
+    onSubmit(data) {
+      db.fields.push({ id: uid("f"), ...data });
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Yangi dala qo‘shildi");
+    }
+  });
+}
+
+function editField(id) {
+  const item = db.fields.find((f) => f.id === id);
+  if (!item) return;
+  openForm({
+    title: "Dalani tahrirlash",
+    subtitle: item.name,
+    fields: [
+      { name: "name", label: "Dala nomi", type: "text", required: true, col: 2 },
+      { name: "area", label: "Maydoni (ga)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "soil", label: "Tuproq turi", type: "select", options: ["Bo‘z tuproq", "Qumoq", "Qumloq", "Botqoqsimon", "Sho‘rlangan"] },
+      { name: "irrigation", label: "Sug‘orish turi", type: "select", options: ["Arik", "Tomchilatib", "Yomg‘irlatib", "Nasos"] },
+      { name: "crop", label: "Joriy ekin", type: "text" },
+      { name: "status", label: "Holati", type: "select", options: ["Ekilgan", "Bo‘sh", "Dam olishda"] },
+      { name: "note", label: "Izoh", type: "textarea", col: 2 }
+    ],
+    values: item,
+    onSubmit(data) {
+      Object.assign(item, data);
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Dala ma’lumotlari yangilandi");
+    }
+  });
+}
+
+function deleteField(id) {
+  const item = db.fields.find((f) => f.id === id);
+  if (!item) return;
+  confirmDialog({
+    message: `<b>${esc(item.name)}</b> dalasi o‘chiriladi. Ekin va hosil yozuvlari saqlanib qoladi, ammo bog‘lanish “—” ko‘rinishida bo‘ladi.`,
+    onConfirm() {
+      db.fields = db.fields.filter((f) => f.id !== id);
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Dala o‘chirildi");
+    }
+  });
+}
+
+/* ---------------- CRUD: crops ---------------- */
+
+function addCrop() {
+  if (!db.fields.length) return toast("Avval kamida bitta dala qo‘shing", "error");
+  openForm({
+    title: "Yangi ekin",
+    subtitle: "Ekish rejasi va kutilayotgan hosilni kiriting",
+    fields: [
+      { name: "name", label: "Ekin nomi", type: "text", required: true, placeholder: "Masalan: Paxta" },
+      { name: "fieldId", label: "Dala", type: "select", options: db.fields.map((f) => ({ value: f.id, label: f.name })), required: true },
+      { name: "area", label: "Maydon (ga)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "planted", label: "Ekilgan sana", type: "date", required: true },
+      { name: "expected", label: "Kutilayotgan hosil (t)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "status", label: "Holati", type: "select", options: ["O‘sishda", "Parvarishda", "Yakunlangan"] },
+      { name: "note", label: "Izoh", type: "textarea", col: 2 }
+    ],
+    values: { planted: todayISO(), status: "O‘sishda", fieldId: db.fields[0].id },
+    onSubmit(data) {
+      db.crops.push({ id: uid("c"), ...data });
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Yangi ekin qo‘shildi");
+    }
+  });
+}
+
+function editCrop(id) {
+  const item = db.crops.find((c) => c.id === id);
+  if (!item) return;
+  openForm({
+    title: "Ekinni tahrirlash",
+    subtitle: item.name,
+    fields: [
+      { name: "name", label: "Ekin nomi", type: "text", required: true },
+      { name: "fieldId", label: "Dala", type: "select", options: db.fields.map((f) => ({ value: f.id, label: f.name })), required: true },
+      { name: "area", label: "Maydon (ga)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "planted", label: "Ekilgan sana", type: "date", required: true },
+      { name: "expected", label: "Kutilayotgan hosil (t)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "status", label: "Holati", type: "select", options: ["O‘sishda", "Parvarishda", "Yakunlangan"] },
+      { name: "note", label: "Izoh", type: "textarea", col: 2 }
+    ],
+    values: item,
+    onSubmit(data) {
+      Object.assign(item, data);
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Ekin ma’lumotlari yangilandi");
+    }
+  });
+}
+
+function deleteCrop(id) {
+  const item = db.crops.find((c) => c.id === id);
+  if (!item) return;
+  confirmDialog({
+    message: `<b>${esc(item.name)}</b> ekini o‘chiriladi. Hosil yozuvlari saqlanib qoladi.`,
+    onConfirm() {
+      db.crops = db.crops.filter((c) => c.id !== id);
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Ekin o‘chirildi");
+    }
+  });
+}
+
+/* ---------------- CRUD: harvest ---------------- */
+
+function addHarvest() {
+  if (!db.crops.length) return toast("Avval kamida bitta ekin qo‘shing", "error");
+  openForm({
+    title: "Hosil qo‘shish",
+    subtitle: "Yig‘ilgan mahsulot va sotuv ma’lumotlari",
+    fields: [
+      { name: "cropId", label: "Ekin", type: "select", options: db.crops.map((c) => ({ value: c.id, label: c.name })), required: true },
+      { name: "date", label: "Sana", type: "date", required: true },
+      { name: "qty", label: "Yig‘ilgan (t)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "sold", label: "Sotilgan (t)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "price", label: "Narx (mln so‘m/t)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "quality", label: "Sifati", type: "select", options: ["Yuqori", "O‘rta", "Past"] },
+      { name: "note", label: "Izoh", type: "textarea", col: 2 }
+    ],
+    values: { date: todayISO(), quality: "Yuqori", cropId: db.crops[0].id },
+    onSubmit(data) {
+      if (data.sold > data.qty) {
+        toast("Sotilgan miqdor yig‘ilgan miqdordan katta bo‘lishi mumkin emas", "error");
+        return false;
+      }
+      db.harvests.push({ id: uid("h"), ...data });
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Hosil yozuvi qo‘shildi");
+    }
+  });
+}
+
+function editHarvest(id) {
+  const item = db.harvests.find((h) => h.id === id);
+  if (!item) return;
+  openForm({
+    title: "Hosil yozuvini tahrirlash",
+    subtitle: cropName(item.cropId),
+    fields: [
+      { name: "cropId", label: "Ekin", type: "select", options: db.crops.map((c) => ({ value: c.id, label: c.name })), required: true },
+      { name: "date", label: "Sana", type: "date", required: true },
+      { name: "qty", label: "Yig‘ilgan (t)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "sold", label: "Sotilgan (t)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "price", label: "Narx (mln so‘m/t)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "quality", label: "Sifati", type: "select", options: ["Yuqori", "O‘rta", "Past"] },
+      { name: "note", label: "Izoh", type: "textarea", col: 2 }
+    ],
+    values: item,
+    onSubmit(data) {
+      if (data.sold > data.qty) {
+        toast("Sotilgan miqdor yig‘ilgan miqdordan katta bo‘lishi mumkin emas", "error");
+        return false;
+      }
+      Object.assign(item, data);
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Hosil yozuvi yangilandi");
+    }
+  });
+}
+
+function deleteHarvest(id) {
+  const item = db.harvests.find((h) => h.id === id);
+  if (!item) return;
+  confirmDialog({
+    message: `<b>${esc(cropName(item.cropId))}</b> bo‘yicha hosil yozuvi o‘chiriladi.`,
+    onConfirm() {
+      db.harvests = db.harvests.filter((h) => h.id !== id);
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Hosil yozuvi o‘chirildi");
+    }
+  });
+}
+
+/* ---------------- CRUD: machinery ---------------- */
+
+function addMachine() {
+  openForm({
+    title: "Texnika qo‘shish",
+    subtitle: "Mashina va agregat ma’lumotlari",
+    fields: [
+      { name: "name", label: "Nomi / markasi", type: "text", required: true, placeholder: "Masalan: MTZ-82" },
+      { name: "type", label: "Turi", type: "select", options: ["Traktor", "Paxta kombayni", "Don kombayni", "Yuk mashinasi", "Seyalka", "Kultivator", "Boshqa"] },
+      { name: "plate", label: "Davlat raqami", type: "text", required: true, placeholder: "82-345XA" },
+      { name: "year", label: "Ishlab chiqarilgan yil", type: "number", min: 1980, max: 2026, required: true },
+      { name: "status", label: "Holati", type: "select", options: ["Ishlayapti", "Ta’mirda", "Kutishda"] },
+      { name: "fuel", label: "Yoqilg‘i zaxirasi (%)", type: "number", min: 0, max: 100, required: true },
+      { name: "service", label: "Keyingi texnik xizmat", type: "date", required: true },
+      { name: "note", label: "Izoh", type: "textarea", col: 2 }
+    ],
+    values: { status: "Ishlayapti", type: "Traktor", fuel: 50, year: 2020, service: todayISO() },
+    onSubmit(data) {
+      db.machinery.push({ id: uid("m"), ...data });
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Texnika qo‘shildi");
+    }
+  });
+}
+
+function editMachine(id) {
+  const item = db.machinery.find((m) => m.id === id);
+  if (!item) return;
+  openForm({
+    title: "Texnikani tahrirlash",
+    subtitle: item.name,
+    fields: [
+      { name: "name", label: "Nomi / markasi", type: "text", required: true },
+      { name: "type", label: "Turi", type: "select", options: ["Traktor", "Paxta kombayni", "Don kombayni", "Yuk mashinasi", "Seyalka", "Kultivator", "Boshqa"] },
+      { name: "plate", label: "Davlat raqami", type: "text", required: true },
+      { name: "year", label: "Ishlab chiqarilgan yil", type: "number", min: 1980, max: 2026, required: true },
+      { name: "status", label: "Holati", type: "select", options: ["Ishlayapti", "Ta’mirda", "Kutishda"] },
+      { name: "fuel", label: "Yoqilg‘i zaxirasi (%)", type: "number", min: 0, max: 100, required: true },
+      { name: "service", label: "Keyingi texnik xizmat", type: "date", required: true },
+      { name: "note", label: "Izoh", type: "textarea", col: 2 }
+    ],
+    values: item,
+    onSubmit(data) {
+      Object.assign(item, data);
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Texnika ma’lumotlari yangilandi");
+    }
+  });
+}
+
+function deleteMachine(id) {
+  const item = db.machinery.find((m) => m.id === id);
+  if (!item) return;
+  confirmDialog({
+    message: `<b>${esc(item.name)}</b> texnikasi ro‘yxatdan o‘chiriladi.`,
+    onConfirm() {
+      db.machinery = db.machinery.filter((m) => m.id !== id);
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Texnika o‘chirildi");
+    }
+  });
+}
+
+/* ---------------- CRUD: finance ---------------- */
+
+function addFinance(defaultType = "expense") {
+  const categories = [...FIN_CATEGORIES.income, ...FIN_CATEGORIES.expense];
+  openForm({
+    title: "Yangi moliyaviy yozuv",
+    subtitle: "Daromad yoki xarajatni qayd eting",
+    fields: [
+      { name: "type", label: "Turi", type: "select", options: [{ value: "income", label: "Daromad" }, { value: "expense", label: "Xarajat" }], required: true },
+      { name: "category", label: "Kategoriya", type: "select", options: categories, required: true },
+      { name: "date", label: "Sana", type: "date", required: true },
+      { name: "amount", label: "Summa (mln so‘m)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "note", label: "Izoh", type: "textarea", col: 2, placeholder: "To‘lov maqsadi yoki izohi" }
+    ],
+    values: { type: defaultType, category: defaultType === "income" ? "Hosil sotuvi" : "Urug‘ va ko‘chat", date: todayISO() },
+    onSubmit(data) {
+      db.finance.push({ id: uid("t"), ...data });
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast(data.type === "income" ? "Daromad yozuvi qo‘shildi" : "Xarajat yozuvi qo‘shildi");
+    }
+  });
+}
+
+function editFinance(id) {
+  const item = db.finance.find((f) => f.id === id);
+  if (!item) return;
+  const categories = [...FIN_CATEGORIES.income, ...FIN_CATEGORIES.expense];
+  openForm({
+    title: "Moliyaviy yozuvni tahrirlash",
+    subtitle: item.category,
+    fields: [
+      { name: "type", label: "Turi", type: "select", options: [{ value: "income", label: "Daromad" }, { value: "expense", label: "Xarajat" }], required: true },
+      { name: "category", label: "Kategoriya", type: "select", options: categories, required: true },
+      { name: "date", label: "Sana", type: "date", required: true },
+      { name: "amount", label: "Summa (mln so‘m)", type: "number", step: "0.1", min: 0, required: true },
+      { name: "note", label: "Izoh", type: "textarea", col: 2 }
+    ],
+    values: item,
+    onSubmit(data) {
+      Object.assign(item, data);
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Moliyaviy yozuv yangilandi");
+    }
+  });
+}
+
+function deleteFinance(id) {
+  const item = db.finance.find((f) => f.id === id);
+  if (!item) return;
+  confirmDialog({
+    message: `<b>${esc(item.category)}</b> bo‘yicha ${fmt(item.amount, 1)} mln so‘mlik yozuv o‘chiriladi.`,
+    onConfirm() {
+      db.finance = db.finance.filter((f) => f.id !== id);
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Moliyaviy yozuv o‘chirildi");
+    }
+  });
+}
+
+/* ---------------- Import / export ---------------- */
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json;charset=utf-8" });
+  download(blob, `agroboshqaruv-zaxira-${todayISO()}.json`);
+  toast("Zaxira fayli yuklab olindi");
+}
+
+function importJSON(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      if (!parsed || !Array.isArray(parsed.fields) || !Array.isArray(parsed.crops) || !Array.isArray(parsed.harvests) || !Array.isArray(parsed.machinery) || !Array.isArray(parsed.finance)) {
+        throw new Error("Noto‘g‘ri format");
+      }
+      db = parsed;
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Ma’lumotlar zaxiradan tiklandi");
+    } catch (error) {
+      toast("Fayl formati noto‘g‘ri. JSON zaxira faylini tanlang", "error");
+    } finally {
+      input.value = "";
+    }
+  };
+  reader.readAsText(file);
+}
+
+function exportFinanceCSV() {
+  const header = ["Sana", "Turi", "Kategoriya", "Izoh", "Summa (mln so‘m)"];
+  const rows = [...db.finance].sort((a, b) => a.date.localeCompare(b.date)).map((f) => [
+    formatDate(f.date),
+    f.type === "income" ? "Daromad" : "Xarajat",
+    f.category,
+    (f.note || "").replace(/;/g, ","),
+    String(f.amount).replace(".", ",")
+  ]);
+  const csv = "\ufeff" + [header, ...rows].map((row) => row.join(";")).join("\r\n");
+  download(new Blob([csv], { type: "text/csv;charset=utf-8" }), `agroboshqaruv-moliya-${todayISO()}.csv`);
+  toast("Moliya hisoboti CSV formatida yuklandi");
+}
+
+function resetDemo() {
+  confirmDialog({
+    title: "Demo ma’lumotlarni tiklash",
+    message: "Barcha kiritilgan o‘zgarishlar o‘chib, dastlabki demo ma’lumotlar qayta yuklanadi. Davom etasizmi?",
+    confirmText: "Ha, tiklash",
+    onConfirm() {
+      db = seedDB();
+      saveDB();
+      renderAll();
+      drawCharts();
+      toast("Demo ma’lumotlar tiklandi");
+    }
+  });
+}
+
+/* ---------------- Boot ---------------- */
+
+function renderAll() {
+  renderDashboard();
+  renderFields();
+  renderCrops();
+  renderHarvest();
+  renderMachinery();
+  renderFinance();
+  renderReports();
+  renderSettings();
+}
+
+function boot() {
+  const now = new Date();
+  const hour = now.getHours();
+  $("#greeting").textContent = hour < 12 ? "Xayrli tong, Soxit!" : hour < 18 ? "Xayrli kun, Soxit!" : "Xayrli oqshom, Soxit!";
+  $("#todayLong").textContent = dateLong(todayISO());
+  $("#dateChip").textContent = `${now.getDate()} ${MONTHS[now.getMonth()].toLowerCase()}, ${now.getFullYear()}`;
+
+  $("#nav").addEventListener("click", (event) => {
+    const button = event.target.closest(".nav-item");
+    if (button) showPage(button.dataset.page);
+  });
+  $("#hamburger").addEventListener("click", () => {
+    $("#sidebar").classList.add("open");
+    $("#sidebarBackdrop").classList.add("show");
+  });
+  $("#sidebarBackdrop").addEventListener("click", closeSidebar);
+  $("#notifBtn").addEventListener("click", () => toast("Yangi bildirishnomalar yo‘q. Barcha vazifalar bajarilgan."));
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeModal();
+  });
+
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(drawCharts, 160);
+  });
+
+  renderAll();
+  route();
+  window.addEventListener("hashchange", route);
+  setTimeout(drawCharts, 120);
+}
+
+boot();
+</script>
+</body>
+</html>
