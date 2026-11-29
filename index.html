@@ -703,10 +703,16 @@ tbody tr:hover{background:#fafcf8}
       <section class="page" id="page-harvest">
         <div class="page-head">
           <div><h2>Hosil hisobi</h2><p>Yig‘ib olingan mahsulot, sotuv va ombor qoldig‘i</p></div>
-          <button class="btn primary" onclick="addHarvest()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-            Hosil qo‘shish
-          </button>
+          <div class="report-actions">
+            <button class="btn secondary" onclick="exportHarvestCSV()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>
+              CSV yuklash
+            </button>
+            <button class="btn primary" onclick="addHarvest()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Hosil qo‘shish
+            </button>
+          </div>
         </div>
         <div class="mini-stats" id="harvestStats"></div>
         <div class="toolbar">
@@ -2204,6 +2210,23 @@ function exportFinanceCSV() {
   const csv = "\ufeff" + [header, ...rows].map((row) => row.join(";")).join("\r\n");
   download(new Blob([csv], { type: "text/csv;charset=utf-8" }), `agroboshqaruv-moliya-${todayISO()}.csv`);
   toast("Moliya hisoboti CSV formatida yuklandi");
+}
+
+function exportHarvestCSV() {
+  const header = ["Ekin", "Sana", "Yig‘ilgan (t)", "Sotilgan (t)", "Narx (mln so‘m/t)", "Tushum (mln so‘m)", "Sifat", "Izoh"];
+  const rows = [...db.harvests].sort((a, b) => a.date.localeCompare(b.date)).map((h) => [
+    cropName(h.cropId).replace(/;/g, ","),
+    formatDate(h.date),
+    String(h.qty).replace(".", ","),
+    String(h.sold).replace(".", ","),
+    String(h.price).replace(".", ","),
+    String(Math.round(h.sold * h.price * 10) / 10).replace(".", ","),
+    h.quality,
+    (h.note || "").replace(/;/g, ",")
+  ]);
+  const csv = "\ufeff" + [header, ...rows].map((row) => row.join(";")).join("\r\n");
+  download(new Blob([csv], { type: "text/csv;charset=utf-8" }), `agroboshqaruv-hosil-${todayISO()}.csv`);
+  toast("Hosil hisobi CSV formatida yuklandi");
 }
 
 function resetDemo() {
